@@ -52,7 +52,7 @@ import "./festival-config-DMHGmm_6.js";
 })();
 const k = "modulepreload",
   A = function (e) {
-    return "/diwali/" + e;
+    return "/" + e;
   },
   y = {},
   O = function (r, a, m) {
@@ -125,7 +125,7 @@ async function E(e) {
       .querySelectorAll("button, input")
       .forEach((a) => (a.disabled = !0)));
   const r = document.getElementById("mode-status");
-  r && (r.textContent = "Iglu & Uglu ka mela khul raha hai… 💖");
+  r && (r.textContent = "Iglu & Uglu ka 2nd Month Anniversary khul raha hai… 💖");
   try {
     (await O(
       () => import("./main-CSF1MO2S.js"),
@@ -150,10 +150,10 @@ window.playerRole = selectedGender;
 const e = document.createElement("main");
 e.id = "mode-picker";
 e.innerHTML = `
-<section class="mode-card couple-entry-card" style="max-width:440px; text-align:center; padding: 28px 24px; border-radius: 20px; box-shadow: 0 10px 40px rgba(0,0,0,0.4); border: 2px solid rgba(255, 182, 193, 0.45); background: rgba(28, 36, 32, 0.95); backdrop-filter: blur(12px);">
-  <img src="/art/diwali-mela-logo.webp" width="190" height="64" alt="Diwali Mela" style="margin: 0 auto 10px; display:block;" />
-  <span class="mode-eyebrow" style="color: #ff80ab; font-weight: 700; letter-spacing: 1.5px; font-size: 0.8rem; text-transform: uppercase;">🌸 IGLU & UGLU KI DIWALI 🌸</span>
-  <h1 style="font-size: 1.5rem; margin: 8px 0 16px; color: #fff;">Romantic Couple Entry</h1>
+<section class="mode-card couple-entry-card" style="max-width:440px; text-align:center; padding: 28px 24px; border-radius: 20px; box-shadow: 0 10px 40px rgba(0,0,0,0.4); border: 2px solid rgba(255, 182, 217, 0.55); background: rgba(42, 16, 52, 0.95); backdrop-filter: blur(12px);">
+  <div style="display:inline-block; padding: 8px 18px; border-radius: 999px; background: linear-gradient(135deg, rgba(255,182,217,0.22), rgba(216,180,248,0.22)); border: 1.5px solid #ffb6d9; color: #ffe4f0; font-weight: 800; font-size: 0.9rem; letter-spacing: 1px; margin-bottom: 10px;">💖 2ND MONTH ANNIVERSARY 💖</div>
+  <span class="mode-eyebrow" style="color: #ff80ab; font-weight: 700; letter-spacing: 1.5px; font-size: 0.8rem; text-transform: uppercase; display:block;">🌸 IGLU & UGLU • 2 MONTHS OF LOVE 🌸</span>
+  <h1 style="font-size: 1.5rem; margin: 8px 0 16px; color: #fff;">Romantic Couple Celebration</h1>
   
   <div class="couple-form" style="display: flex; flex-direction: column; gap: 14px; text-align: left;">
     <div>
@@ -180,12 +180,12 @@ e.innerHTML = `
     <div id="couple-share-toast" style="display: none; color: #69f0ae; font-weight: 600; font-size: 0.85rem; text-align: center;">✔ Link copied! Partner ko bhejo 💌</div>
 
     <button type="button" id="couple-enter-btn" style="padding: 13px; border-radius: 12px; background: linear-gradient(135deg, #ff4081, #e91e63); color: #fff; border: none; font-size: 1.1rem; font-weight: 700; cursor: pointer; box-shadow: 0 4px 18px rgba(233,30,99,0.45); margin-top: 6px; transition: transform 0.1s;">
-      Mela Chalein (Enter Mela) 💖
+      Enter Celebration 💖
     </button>
   </div>
 
   <p class="mode-note" style="margin-top: 14px; font-size: 0.8rem; color: #ffccd7; opacity: 0.9;">
-    iglu~uglu house se shuru. Romantic couple bedroom, 3D outfits aur patakhe — sab 100% unlocked hain!
+    iglu~uglu house se shuru. Cozy couple bedroom, outfits aur grand anniversary pawrtyy — sab 100% unlocked hain!
   </p>
   <p id="mode-status" role="status" aria-live="polite" style="font-weight: 600; color: #ff80ab; margin-top: 6px;"></p>
   <p class="creator-credit" style="margin-top: 10px; font-size: 0.85rem; color: #ffe4e1;">Created by uglubuglu ❤️💖</p>
@@ -266,8 +266,8 @@ document.getElementById("couple-enter-btn").onclick = () => {
     saved.avatar = { gender: selectedGender, outfit: outfit };
     saved.mode = "explore";
     saved.zone = "home";
-    saved.position = { x: 0, z: 12 };
-    saved.yaw = Math.PI;
+    saved.position = { x: selectedGender === "girl" ? 0.55 : -0.55, z: 12 };
+    saved.yaw = 0;
     saved.cleaned = [];
     saved.inventory = saved.inventory || {};
     saved.inventory[outfit] = 1;

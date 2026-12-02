@@ -104,6 +104,12 @@ import {
   b as qo,
 } from "./festival-config-DMHGmm_6.js";
 import { a as Zo } from "./camera-BrVRG0n_.js";
+import { ANNIVERSARY_MEDIA } from "../anniversary-media.js";
+import { createCrystallineSnowfall } from "./snowflakes.js";
+if (typeof window !== "undefined") {
+  window.ANNIVERSARY_MEDIA = ANNIVERSARY_MEDIA;
+  window.createCrystallineSnowfall = createCrystallineSnowfall;
+}
 function Xo({ stop: e, onLeave: t = () => {} }) {
   let a = null;
   const o = () => {
@@ -144,7 +150,7 @@ function Jo({ state: e, showPanel: t, act: a, onPreview: o, first: n = !1 }) {
     (d) => !ke[d].gender || ke[d].gender === r.gender,
   );
   t(
-    `<section class="avatar-picker"><span class="eyebrow">APNA CHARACTER · APNI DIWALI</span><h2>${n ? "Mele mein kaun banoge?" : "Apna look chuno"}</h2><p>Boy ya girl chuno. Baad mein Bag → Kapde aur character se badal sakte ho.</p><div class="avatar-genders"><button data-gender="boy">${ea("#398f85")}<strong>Boy</strong></button><button data-gender="girl">${ea("#d06e9d", !0)}<strong>Girl</strong></button></div><div id="avatar-preview" class="avatar-look" aria-live="polite"></div>${n ? "" : `<h3>Apne kapde</h3><div class="outfit-grid">${b.map((d) => `<button data-outfit="${d}">${ke[d].name}</button>`).join("")}</div><p>Seema Boutique, Diwali Bazaar mein aur kapde milenge. ${fe(e) ? "Is mode mein saare kapde free hain." : "Sirf game ke paise lagte hain."}</p>`}<div class="avatar-actions"><button id="avatar-wear" class="primary">${n ? "Chalo, Diwali shuru karein!" : "Yeh look pehno"}</button>${n ? "" : '<button id="avatar-look" class="secondary">3D mein apna look dekho</button>'}</div>${Rn}</section>`,
+    `<section class="avatar-picker"><span class="eyebrow">APNA CHARACTER · 2ND MONTH ANNIVERSARY</span><h2>${n ? "Kaun banoge?" : "Apna look chuno"}</h2><p>Boy ya girl chuno. Baad mein Bag → Kapde aur character se badal sakte ho.</p><div class="avatar-genders"><button data-gender="boy">${ea("#398f85")}<strong>Boy</strong></button><button data-gender="girl">${ea("#d06e9d", !0)}<strong>Girl</strong></button></div><div id="avatar-preview" class="avatar-look" aria-live="polite"></div>${n ? "" : `<h3>Apne kapde</h3><div class="outfit-grid">${b.map((d) => `<button data-outfit="${d}">${ke[d].name}</button>`).join("")}</div><p>${fe(e) ? "Is celebration mein saare kapde free hain." : "Sirf game ke paise lagte hain."}</p>`}<div class="avatar-actions"><button id="avatar-wear" class="primary">${n ? "Chalo, celebration shuru karein!" : "Yeh look pehno"}</button>${n ? "" : '<button id="avatar-look" class="secondary">3D mein apna look dekho</button>'}</div>${Rn}</section>`,
   );
   const i = () => {
     (document
@@ -360,6 +366,7 @@ function ti({
   );
 }
 function ai({ dock: e, avoid: t }) {
+  if (!e) return;
   const a = e.querySelector(".radio-heading"),
     o = a.querySelector("small"),
     n = document.createElement("button");
@@ -1268,19 +1275,26 @@ const be = Array.from({ length: 20 }, (e, t) => ({
       maxZ: 13.5,
       spawn: { x: 0, z: -4 },
     },
+    celebration: {
+      minX: -28,
+      maxX: 28,
+      minZ: -208,
+      maxZ: 34,
+      spawn: { x: 0, z: 24 },
+    },
     neighborhood: {
-      minX: -16.5,
-      maxX: 16.5,
-      minZ: -18.5,
-      maxZ: 18.5,
-      spawn: { x: 0, z: 13 },
+      minX: -28,
+      maxX: 28,
+      minZ: -208,
+      maxZ: 34,
+      spawn: { x: 0, z: 24 },
     },
     market: {
-      minX: -26,
-      maxX: 26,
-      minZ: -59,
-      maxZ: 27,
-      spawn: { x: 0, z: 23 },
+      minX: -28,
+      maxX: 28,
+      minZ: -208,
+      maxZ: 34,
+      spawn: { x: 0, z: 24 },
     },
   },
   na = [
@@ -1329,7 +1343,7 @@ const be = Array.from({ length: 20 }, (e, t) => ({
   Na = ["laddoo_cannon", "sky_blast", "name_sky", "ravan_ultimate"],
   hi = ["#ffcf69", "#ff6fb2", "#66e2ce", "#9c91ff", "#ff9466", "#73c8ff"],
   pi = ["chrysanthemum", "ring", "willow"];
-function fi(e, t = "Diwali Friend") {
+function fi(e, t = "Anniversary Partner") {
   if (e == null || e === "") return t;
   if (typeof e != "string") return null;
   const a = e.normalize("NFKC").trim().replace(/\s+/gu, " ");
@@ -1352,21 +1366,21 @@ function to(e) {
   );
 }
 const mi = {},
-  wa = { home: "Home", neighborhood: "Neighbourhood", market: "Diwali bazaar" },
+  wa = { home: "iglu~uglu house", celebration: "Celebration Pawrtyy", neighborhood: "Celebration Pawrtyy", market: "Celebration Pawrtyy" },
   mn = {
-    lights: "Light up the neighbourhood",
-    rangoli: "Friends’ rangoli",
-    crackers: "Team cracker trail",
+    lights: "Fairy Lights Together",
+    rangoli: "Couple Memory Wall",
+    crackers: "Celebration Sparkles",
   },
   yi = {
-    lights: "Light a diya together",
-    rangoli: "Add colour to the team rangoli",
-    crackers: "Light a team cracker",
+    lights: "Light a heart lantern",
+    rangoli: "Add a love note",
+    crackers: "Pop a celebration sparkle",
   },
   yn = { lights: 16764786, rangoli: 14981828, crackers: 16553322 },
   ao = (e) =>
     typeof e == "string" ? e.trim().toUpperCase().replace(/[\s-]/g, "") : "",
-  Oa = (e) => fi(e, "Diwali Friend"),
+  Oa = (e) => fi(e, "Anniversary Partner"),
   st = (e) =>
     String(e).replace(
       /[&<>"']/g,
@@ -2029,20 +2043,13 @@ function wi({
       const _ = I.players.find((L) => L.id === M.selfId),
         x = t();
       if (
-        ((m.innerHTML = `<span class="eyebrow">YOUR INVITE ROOM</span><h2>Friends at the mela <small>${I.players.length}/${Qn}</small></h2><div class="party-invite"><code aria-label="Room code ${st(I.code)}">${st(I.code)}</code><button id="party-invite" class="primary">Invite friends</button></div><p id="party-status" role="status">${st(M.message)}</p><div class="party-members" role="list" aria-label="Players in this room">${I.players.map((L) => `<div data-party-player="${st(L.id)}" role="listitem"><i style="background:${L.colour}" aria-hidden="true"></i><strong>${st(L.name)}${L.id === M.selfId ? " (you)" : ""}</strong><small data-party-location>${wa[L.zone]}${L.ready ? " · Ready" : ""}</small></div>`).join("")}</div><h3>Make a Diwali memory together</h3>${na
-          .map((L) => {
-            const F = I.missions[L.id];
-            return `<div class="party-mission"><strong>${F.complete ? "✓ " : ""}${mn[L.id]}</strong><span>${Object.keys(F.claimed).length}/${L.points.length}</span><small>${wa[L.zone]} · ${F.contributors.length}/${L.requiredContributors} friends helped${L.id === "crackers" ? " · 4 marked points · 2 friends needed" : ""}</small></div>`;
-          })
-          .join(
-            "",
-          )}<div class="party-mission"><strong>Friends’ fireworks finale</strong><small>Meet near the centre of the neighbourhood. At least two friends must be ready.</small><button id="party-ready" class="secondary" ${!D || x.zone !== ut.zone || Math.hypot(x.x - ut.x, x.z - ut.z) > ut.radius ? "disabled" : ""}>${_?.ready ? "Not ready yet" : "I’m ready"}</button></div><div class="party-actions">${["wave", "namaste", "dance"].map((L) => `<button class="secondary" data-emote="${L}" ${D ? "" : "disabled"}>${L[0].toUpperCase() + L.slice(1)}</button>`).join("")}<button id="party-leave" class="secondary">Leave room</button></div><p>Game wallets stay separate. Play items use mission-earned game money; only creator downloads use real payments.</p>`),
+        ((m.innerHTML = `<span class="eyebrow">YOUR INVITE ROOM</span><h2>2nd Month Anniversary Room <small>${I.players.length}/${Qn}</small></h2><div class="party-invite"><code aria-label="Room code ${st(I.code)}">${st(I.code)}</code><button id="party-invite" class="primary">Invite Partner</button></div><p id="party-status" role="status">${st(M.message)}</p><div class="party-members" role="list" aria-label="Players in this room">${I.players.map((L) => `<div data-party-player="${st(L.id)}" role="listitem"><i style="background:${L.colour}" aria-hidden="true"></i><strong>${st(L.name)}${L.id === M.selfId ? " (you)" : ""}</strong><small data-party-location>${wa[L.zone] || L.zone}${L.ready ? " · Ready" : ""}</small></div>`).join("")}</div><div class="party-actions">${["wave", "dance"].map((L) => `<button class="secondary" data-emote="${L}" ${D ? "" : "disabled"}>${L[0].toUpperCase() + L.slice(1)}</button>`).join("")}<button id="party-leave" class="secondary">Leave room</button></div>`),
         M.status === "error")
       ) {
         const L = document.createElement("button");
         ((L.className = "primary"),
           (L.textContent = "Retry connection"),
-          (L.onclick = () => S.join(I.code, _?.name || "Diwali Friend")),
+          (L.onclick = () => S.join(I.code, _?.name || "Anniversary Partner")),
           u("party-status").after(L));
       }
       ((u("party-invite").onclick = async () => {
@@ -2051,14 +2058,14 @@ function wi({
         try {
           if (navigator.share)
             await navigator.share({
-              title: "Join my Diwali Mela room",
+              title: "Join my 2nd Month Anniversary room",
               url: L.toString(),
             });
           else if (navigator.clipboard)
             await navigator.clipboard.writeText(L.toString());
           else throw Error();
           u("party-status").textContent =
-            "Invite link ready. Only people with your room code can join.";
+            "Invite link ready. Share with your partner!";
         } catch (F) {
           u("party-status").textContent =
             F.name === "AbortError"
@@ -2067,8 +2074,6 @@ function wi({
         }
       }),
         (u("party-leave").onclick = () => S.leave()),
-        (u("party-ready").onclick = () =>
-          A({ type: "ready", ready: !_?.ready })),
         m
           .querySelectorAll("[data-emote]")
           .forEach(
@@ -2081,7 +2086,7 @@ function wi({
         _ = sessionStorage.getItem("diwali-party-name") || "";
       } catch {}
       const x = w || ao(new URL(location.href).searchParams.get("room") || "");
-      m.innerHTML = `<span class="eyebrow">DIWALI WITH FRIENDS</span><h2>Your mela, together</h2><p>Create an invite room for up to eight friends. Explore freely and complete optional team missions; your solo progress stays yours.</p><label for="party-name">Your name</label><input id="party-name" class="party-input" maxlength="24" value="${st(_)}" autocomplete="nickname"><div class="party-actions"><button id="party-create" class="primary" ${W ? "disabled" : ""}>Create a room</button></div><label for="party-code">Have an invite code?</label><div class="party-code-row"><input id="party-code" class="party-input" maxlength="24" value="${st(x)}" autocomplete="off" autocapitalize="characters" placeholder="10-character room code"><button id="party-join" class="secondary" ${W ? "disabled" : ""}>Join room</button></div><p id="party-status" role="status">${st(M.message)}</p><small>Multiplayer needs a live room server. You can close this panel and keep playing solo.</small>`;
+      m.innerHTML = `<span class="eyebrow">2ND MONTH ANNIVERSARY</span><h2>Celebrate together</h2><p>Create or join your couple room code to celebrate together.</p><label for="party-name">Your name</label><input id="party-name" class="party-input" maxlength="24" value="${st(_)}" autocomplete="nickname"><div class="party-actions"><button id="party-create" class="primary" ${W ? "disabled" : ""}>Create a room</button></div><label for="party-code">Have an invite code?</label><div class="party-code-row"><input id="party-code" class="party-input" maxlength="24" value="${st(x)}" autocomplete="off" autocapitalize="characters" placeholder="Room code"><button id="party-join" class="secondary" ${W ? "disabled" : ""}>Join room</button></div><p id="party-status" role="status">${st(M.message)}</p><small>You can close this panel anytime.</small>`;
       const L = () => {
         const F = u("party-name").value.trim();
         if (!F)
@@ -5008,8 +5013,8 @@ const oa = () => {
     mode: "explore",
     guestId: globalThis.crypto?.randomUUID?.() || `guest-${Date.now()}`,
     zone: "home",
-    position: { x: 0, z: 12 },
-    yaw: Math.PI,
+    position: { x: initRole === "girl" ? 0.55 : -0.55, z: 12 },
+    yaw: 0,
     started: !0,
     cleaned: [],
     found: [],
@@ -5108,7 +5113,7 @@ function io(e, t) {
       ((e.avatar = { gender: t.avatar.gender, outfit: t.avatar.outfit }),
       (e.outfit = e.avatar.outfit !== "everyday"),
       (o = !0),
-      (a = "Diwali look ready! Bag se kabhi bhi badal sakte ho.")),
+      (a = "Anniversary look ready! Bag se kabhi bhi badal sakte ho.")),
     t.type === "unlockEffect" &&
       Object.hasOwn(Z.effectPrices, t.id) &&
       !e.unlockedEffects.includes(t.id))
@@ -5928,7 +5933,7 @@ function ar({
   }
   function u() {
     t(
-      `<span class="eyebrow">MELA WALI DIWALI</span><h2>Apna bag</h2><p>${fe(e) ? "FREE PLAY · Kapde, patakhe aur saare play items free hain. Game paise nahi lagte." : "₹" + e.wallet + " · Patakhe outdoors use karo. Missions se game paise kamao."}</p><div id="inventory-mount"></div><details><summary>Activities aur side missions</summary><h3>Patakha mini missions</h3>${qo.map((N) => `<div class="found"><strong>${N.needs.every((T) => e.crackerUsed.includes(T)) ? "✓ " : ""}${N.title}</strong><small>${N.text} · ${N.needs.filter((T) => e.crackerUsed.includes(T)).length}/${N.needs.length}</small></div>`).join("")}<h3>Sona Papdi · gulabi box, sunehra dhakkan, neeli ribbon</h3><p>${e.soanStarted ? (e.soanReturned ? "Wahi box ghar laut aaya. Poora chakkar!" : `Padosiyon ko Diwali bola: ${e.delivered.length}/3. ${e.delivered.length === 3 ? "Ghar ki doorbell baj rahi hai!" : ""}`) : "Mummy ke paas box hai."}</p><h3>Suhani ki rangoli</h3><p>${e.anshikaDone ? "✓ Suhani ke saath rangoli poori hui!" : "Sharma Colony mein Suhani ke ghar jao aur rangoli banane mein help karo."}</p><h3>Safai discoveries</h3>${e.found.map((N) => `<p>${$n[N] || N}</p>`).join("")}</details>${Rn}`,
+      `<span class="eyebrow">2ND MONTH ANNIVERSARY</span><h2>Apna bag</h2><p>Outfits aur celebration items — sab free aur unlocked hain!</p><div id="inventory-mount"></div>${Rn}`,
     );
     const c = document.createElement("button");
     ((c.className = "secondary"),
@@ -5957,7 +5962,7 @@ function ar({
     if ((p("inventory-mount").after(S), r)) {
       const N = document.createElement("button");
       ((N.className = "secondary"),
-        (N.textContent = "Diwali ki photo banao"),
+        (N.textContent = "Anniversary photo banao"),
         (N.onclick = r),
         p("panel-content").append(N));
     }
@@ -6030,7 +6035,7 @@ function or() {
     f,
     p = !1,
     g = !1,
-    w = !0,
+    w = !1,
     u = !1,
     c = !0,
     h = !0,
@@ -6137,14 +6142,8 @@ function or() {
       Le.stop(qe + V + 0.03));
   }
   function Y() {
-    if (!p || !w || t || document.hidden || O.getAttribute("src")) return;
-    const k = I[T] || I.festival;
-    (F(k[N % k.length], 2.5, 0.025, 0, !0),
-      N % 4 === 0 && F(k[0] / 2, 4, 0.015, 0, !0),
-      N++,
-      N % 64 === 0 &&
-        ["festival", "mela"].includes(T) &&
-        (T = T === "festival" ? "mela" : "festival"));
+    // Background auto-play music disabled: music only plays in Celebration Party DJ stages and Cutscenes
+    return;
   }
   function U() {
     return g
@@ -6154,7 +6153,6 @@ function or() {
         i.resume(),
         l.gain.setTargetAtTime(0.7, i.currentTime, 0.1),
         W(),
-        f || ((f = setInterval(Y, 1050)), Y()),
         !0);
   }
   function te() {
@@ -6496,6 +6494,9 @@ function rr({
   onVolume: b = () => {},
 }) {
   const i = (x) => document.getElementById(x);
+  if (!i("radio-dock")) {
+    return { recover() {}, start() {}, close() {}, block() {}, sync() {} };
+  }
   let l,
     d = !1,
     s = !1,
@@ -6761,8 +6762,8 @@ function rr({
 }
 async function sr({ share: e, clipboard: t, url: a }) {
   const o = {
-    title: "Diwali Mela",
-    text: "Safai se mela tak — apni Diwali ki kahani khelo!",
+    title: "2nd Month Anniversary • Iglu & Uglu",
+    text: "Join our 2nd Month Anniversary Celebration!",
     url: a,
   };
   if (e)
@@ -6897,7 +6898,7 @@ try {
 } catch {
   throw (
     (z("loading").innerHTML =
-      "<span>Sharma Colony ghoomne ke liye WebGL chahiye.</span><small>Graphics on karke browser mein kholo.</small>"),
+      "<span>2nd Month Anniversary view karne ke liye WebGL chahiye.</span><small>Graphics on karke browser mein kholo.</small>"),
     Error("WebGL unavailable")
   );
 }
@@ -6986,16 +6987,9 @@ const dr = ei(ce),
         () => import("./home-hWfNhUWk.js"),
         __vite__mapDeps([5, 6, 7, 2, 1, 3, 8, 4]),
       ),
-    neighborhood: () =>
-      Ne(
-        () => import("./neighborhood-CAU_uSHL.js"),
-        __vite__mapDeps([9, 3, 8, 2]),
-      ),
-    market: () =>
-      Ne(
-        () => import("./market-Dm7FxW9c.js"),
-        __vite__mapDeps([10, 2, 11, 4, 3, 12, 7, 8, 13]),
-      ),
+    celebration: () => import("./celebration-venue.js"),
+    neighborhood: () => import("./celebration-venue.js"),
+    market: () => import("./celebration-venue.js"),
   };
 let pe,
   he = y.yaw,
@@ -7553,7 +7547,7 @@ function oe(e, t, a) {
   if ((da.set(a), !e)) return;
   const o = e.indexOf(":");
   ((z("speaker").textContent =
-    o > 0 && o < 30 ? e.slice(0, o).toUpperCase() : "SHARMA COLONY"),
+    o > 0 && o < 30 ? e.slice(0, o).toUpperCase() : "2ND MONTH ANNIVERSARY"),
     (z("dialogue-text").textContent =
       o > 0 && o < 30 ? e.slice(o + 1).trim() : e),
     (z("dialogue-avatar").hidden = !e.startsWith("Suhani:")),
@@ -7678,22 +7672,22 @@ function ha() {
     ? "FREE"
     : `₹${y.wallet.toLocaleString("en-IN")}`),
     fe(y) &&
-      ((z("chapter").textContent = "APNI MARZI SE GHOOMO"),
+      ((z("chapter").textContent = "2ND MONTH ANNIVERSARY • IGLU & UGLU"),
       (z("mission-title").textContent = Za[y.mode].title),
       (z("mission-text").textContent =
-        "Bazaar, jhoole, movies, kapde aur patakhe—sab free. Story ki progress alag save hai."),
+        "Explore iglu~uglu house, cozy bedroom, outfits & step out the front gate to join the Celebration Pawrtyy!"),
       (z("mission-count").textContent =
-        "Sab free · Game paise bhi nahi chahiye")),
+        "Celebrating 2 Months Together 💖")),
     (z("bag-count").textContent = Object.values(y.inventory).reduce(
       (t, a) => t + a,
       0,
     )),
     (z("finish").hidden = fe(y) || e !== 9),
     (z("clock").textContent = y.night
-      ? "☾ DIWALI KI RAAT"
-      : "☀ SHAAM HONE WALI HAI"),
+      ? "☾ 2ND MONTH ANNIVERSARY"
+      : "✨ 2ND MONTH ANNIVERSARY"),
     (z("place").innerHTML =
-      `${re[y.zone].name}<small>${re[y.zone].subtitle}</small>`),
+      `${re[y.zone]?.name || "Celebration Pawrtyy"}<small>${re[y.zone]?.subtitle || "Grand Open-Sky Anniversary Venue"}</small>`),
     (z("roof").hidden = !1),
     document.body.classList.toggle("night", y.night),
     document.querySelectorAll("[data-zone]").forEach((t) => {
@@ -7722,7 +7716,15 @@ function qa(e, t) {
     )
   );
 }
-async function Gt(e, t = !1) {
+async function Gt(e, t = !1, isRemote = !1) {
+  if (e === "neighborhood" || e === "market") e = "celebration";
+  if (!re[e]) e = "home";
+  const interactBtn = z("interact");
+  if (interactBtn) {
+    interactBtn.disabled = !0;
+    interactBtn.hidden = !0;
+    interactBtn.style.display = "none";
+  }
   if (
     (Te?.close(),
     (ht = null),
@@ -7736,6 +7738,14 @@ async function Gt(e, t = !1) {
     if (!t && !ia(y, e)) {
       oe("Yahan abhi nahi jaa sakte.");
       return;
+    }
+    if (!t && !isRemote && typeof broadcastRPC === "function") {
+      broadcastRPC({
+        type: "ZONE_TRANSITION",
+        zone: e,
+        preserveHoldHands: !!window.couplePhase3?.isHoldingHands,
+        timestamp: Date.now(),
+      });
     }
     (Ee && vo(),
       (kt = !0),
@@ -7753,9 +7763,15 @@ async function Gt(e, t = !1) {
           o = new Se();
         (ce.add(o), Xt.set(e, a.build(o)));
       }
-      for (const [a, o] of Xt) o.root.visible = a === e;
+      for (const [a, o] of Xt) {
+        if (a !== e && o.root.visible) {
+          o.stageEngine?.cleanup?.();
+        }
+        o.root.visible = a === e;
+      }
       ((pe = Xt.get(e)),
         pe.setPlayer?.(K),
+        e === "celebration" && pe.stageEngine?.ensureHostStageToggleDOM?.(),
         Be?.stop(),
         q.setTheme("festival"),
         pt && Ke(),
@@ -7773,11 +7789,16 @@ async function Gt(e, t = !1) {
         (At.visible = !1),
         q.setZone(e),
         Re(),
-        e === "neighborhood" &&
-          !y.crackerLesson.started &&
-          ee({ type: "startCrackerLesson" }),
-        ha(),
-        t || Dt("SHARMA COLONY", re[e].name, re[e].subtitle));
+        ha());
+      if (window.couplePhase3?.partnerMesh) {
+        const pMesh = window.couplePhase3.partnerMesh;
+        const sideX = Math.cos(je.group.rotation.y) * 0.65;
+        const sideZ = -Math.sin(je.group.rotation.y) * 0.65;
+        window.remoteTargetPosition?.set(K.x + sideX, 0, K.z + sideZ);
+        pMesh.group.position.set(K.x + sideX, 0, K.z + sideZ);
+        pMesh.group.visible = true;
+      }
+      t || Dt("2ND MONTH ANNIVERSARY", re[e].name, re[e].subtitle);
     } catch (a) {
       (console.error(a), oe("Map load nahi hua. Dobara try karo."));
     } finally {
@@ -7786,6 +7807,9 @@ async function Gt(e, t = !1) {
   }
 }
 function yo(e) {
+  if (e.type === "stage-curtain") {
+    return !!pe?.stageEngine?.isStageTargetReady?.(e.stage);
+  }
   return e.type === "crackerLesson"
     ? !y.crackerLesson.done &&
         !y.placedCrackers.some((t) => t.uid === y.crackerLesson.uid)
@@ -7987,8 +8011,7 @@ function Ar() {
     ));
 }
 function ft() {
-  q.start() &&
-    ((z("sound").textContent = "♫ Sound on"), Bt || ((Bt = !0), at.start()));
+  q.start() && (z("sound").textContent = "♫ Sound on");
 }
 document.addEventListener(
   "pointerdown",
@@ -8026,6 +8049,22 @@ async function wo() {
   )
     return;
   const e = Ae;
+  if (e.type === "stage-curtain") {
+    const targetZ = e.z - 2.6;
+    K.set(0, 0, targetZ);
+    je.group.position.set(0, 0, targetZ);
+    Ae = null;
+    Ct = "__none__";
+    const interactBtn = z("interact");
+    if (interactBtn) {
+      interactBtn.disabled = !0;
+      interactBtn.hidden = !0;
+      interactBtn.style.display = "none";
+      interactBtn.classList.remove("gate-celebration-btn");
+    }
+    pe?.stageEngine?.enterStage?.(e.stage, false);
+    return;
+  }
   if (e?.id === "mela-market-stall" || e?.type === "mela-market-stall" || e?.type === "premium-store" || e?.type === "premium") {
     window.openMelaMarketModal();
     return;
@@ -8441,8 +8480,7 @@ ie.addEventListener("close", () => {
   ((an = !1), at.block(!1));
 });
 z("sound").onclick = () => {
-  ((z("sound").textContent = q.toggle() ? "♫ Sound on" : "♫ Sound off"),
-    q.enabled && !Bt && ((Bt = !0), at.start()));
+  z("sound").textContent = q.toggle() ? "♫ Sound on" : "♫ Sound off";
 };
 function Re() {
   ((je.group.visible = !le),
@@ -8452,6 +8490,13 @@ function Re() {
     (z("roof").textContent = le ? "Camera: POV" : "Camera: Close view"),
     document.body.classList.toggle("pov", le));
 }
+window.setCelebrationPOV = (isFirstPerson) => {
+  le = !!isFirstPerson;
+  Re();
+};
+window.getCelebrationPlayerPos = () => K;
+window.spawnCoupleHeartParticles = (x, y, z, type) =>
+  spawnFloatingParticles(x, y, z, type);
 z("roof").onclick = () => {
   ((le = !le), Re());
 };
@@ -8459,7 +8504,7 @@ z("bag").onclick = () => Mt.activities();
 z("friends").onclick = () => ue.open();
 function ln() {
   (de(
-    '<span class="eyebrow">TEEN JAGAH. EK DIWALI.</span><h2>Apna Sharma Colony</h2><div class="travel-illustration"><span>⌂<small>APNA GHAR</small></span><i>····</i><span>♧<small>APNA MOHALLA</small></span><i>····</i><span>▥<small>DIWALI BAZAAR</small></span></div><p>Kabhi bhi, kahin bhi ghoomo. Missions apni marzi se karo; kahani wahi rahegi jahan chhodi thi.</p>' +
+    '<span class="eyebrow">2ND MONTH ANNIVERSARY</span><h2>Iglu &amp; Uglu World</h2><div class="travel-illustration"><span>⌂<small>iglu~uglu house</small></span><i>····</i><span>💖<small>CELEBRATION PAWRTYY</small></span></div><p>Cozy house aur Grand Open-Sky Celebration Venue ke beech kabhi bhi travel karo.</p>' +
       Object.entries(re)
         .map(
           ([e, t]) =>
@@ -8500,14 +8545,12 @@ try {
     for (const [t, a] of Object.entries(e))
       Number.isFinite(a) && q.setLevel(t, a);
 } catch {}
-z("music").onclick = (e) => {
-  e?.stopPropagation?.();
-  const rd = document.getElementById("radio-dock");
-  if (rd) {
-    rd.hidden = !rd.hidden;
-    if (!rd.hidden) playSong(currentSongIndex);
-  }
-};
+const __musicBtnElem = z("music");
+if (__musicBtnElem) {
+  __musicBtnElem.onclick = (e) => {
+    e?.stopPropagation?.();
+  };
+}
 const __oldMusicHandler = () => {
   (de(
     `<span class="eyebrow">DIWALI MELA · RADIO</span><h2>Diwali radio</h2><button id="playlist-start" class="primary">Apni songs playlist chalao</button><p>YouTube radio mein Pichhla / Agla se gaane badlo. Custom music controls se playlist chalao.</p><p>Baatcheet ke waqt music apne aap dheema hoga. Dialogue khatam hote hi tumhare volume par wapas aayega.</p><label class="audio-option">Music volume <output id="music-level">${Xe}%</output><input id="music-volume" aria-label="Music volume" type="range" min="0" max="60" value="${Xe}"></label><button class="secondary" data-theme="festival">Sukoon wali Diwali</button><button class="secondary" data-theme="mela">Mele ki dhun</button><button class="secondary" data-theme="anshika">Doston wali rangoli</button><button class="secondary" id="music-pause">Music ${q.music ? "pause" : "resume"}</button><label class="audio-option"><input id="effects-toggle" type="checkbox" ${q.effects ? "checked" : ""}>Patakhon aur mahaul ki halki awaaz</label><label class="audio-option"><input id="voice-toggle" type="checkbox" ${q.voices ? "checked" : ""}>Hindi mein awaazein</label><details><summary>Tumhare chune gaanon ke links</summary><p>Playlist ke gaane radio mein chalenge. Jo gaana YouTube embed mein available nahi hoga, uske baad agla try hoga. Ye links YouTube par khulenge.</p>${[...Z.music, Z.friendMusic, ...Object.values(Z.aartis)].map((a) => `<p><a href="https://www.youtube.com/watch?v=${a.id}&t=${a.start || 0}" target="_blank" rel="noopener noreferrer">${a.title}${a.start ? " · " + a.start + " second se" : ""} ↗</a></p>`).join("")}</details>`,
@@ -8580,11 +8623,10 @@ window.addEventListener("keydown", (e) => {
   if (!e.target?.closest?.("#premium-controls") && !$e.active) {
     if (e.code === "Escape" && !ie.open && !Be.active && !Ge) {
       (de(
-        '<span class="eyebrow">DIWALI MELA</span><h2>Thoda break?</h2><p>WASD se chalo · Drag se dekho · E se baat/kaam · Shift se daudo · M se map · I se bag.</p><button id="pause-back" class="primary">Wapas game mein</button><button id="pause-audio" class="secondary">Music aur awaaz</button>',
+        '<span class="eyebrow">2ND MONTH ANNIVERSARY</span><h2>Thoda break?</h2><p>WASD se chalo · Drag se dekho · E se baat/kaam · Shift se daudo · M se map · I se bag.</p><button id="pause-back" class="primary">Wapas celebration mein</button>',
       ),
         (an = !0),
-        (z("pause-back").onclick = () => ie.close()),
-        (z("pause-audio").onclick = () => z("music").click()));
+        (z("pause-back").onclick = () => ie.close()));
       return;
     }
     ie.open ||
@@ -8787,6 +8829,7 @@ function So(e) {
       !Be.active &&
       !Je.active &&
       !$e.active &&
+      !window.__celebrationCutsceneLock &&
       e > Ua)
   ) {
     let o =
@@ -8813,7 +8856,8 @@ function So(e) {
           (d, s) => (d.rotation.x = Math.sin(ve * 11 + s * Math.PI) * 0.3),
         ),
         q.step(ve))
-      : (je.legs.forEach((d) => (d.rotation.x = 0)),
+      : !window.__celebrationCutsceneLock &&
+        (je.legs.forEach((d) => (d.rotation.x = 0)),
         je.arms.forEach((d) => (d.rotation.x = 0)));
   }
 
@@ -8863,7 +8907,7 @@ function So(e) {
   }
 
   // --- Phase 3: Hand-Holding & Auto-Follow Frame Sync ---
-  if (window.couplePhase3?.isHoldingHands) {
+  if (window.couplePhase3?.isHoldingHands && !window.__celebrationCutsceneLock) {
     const isGirl = (y.avatar?.gender === "girl");
     const partner = getOrCreateCouplePartner();
     const heading = je.group.rotation.y;
@@ -8918,7 +8962,7 @@ function So(e) {
 
   // --- Phase 3: Smooth Remote Partner Lerping & Animation ---
   const activePartner = window.couplePhase3?.partnerMesh;
-  if (activePartner && activePartner.group && window.remoteTargetPosition) {
+  if (activePartner && activePartner.group && window.remoteTargetPosition && !window.__celebrationCutsceneLock) {
     if (!window.couplePhase3?.isHoldingHands || window.playerRole !== "girl") {
       const curPos = activePartner.group.position;
       const targetPos = window.remoteTargetPosition;
@@ -9022,14 +9066,31 @@ function So(e) {
   if (y.zone === "market" && Math.hypot(K.x - 11.5, K.z - 22.5) < 5.2 && !Ae) {
     Ae = { id: "mela-market-stall", type: "mela-market-stall", name: "Open Mela Market", x: 11.5, z: 22.5 };
   }
-  (!Ge &&
-    Ct !== Ae?.id &&
-    ((Ct = Ae?.id),
-    (z("interact").disabled = !Ae),
-    (z("interact").innerHTML = Ae
-      ? `<kbd>E</kbd> ${Ae.name}`
-      : "Sharma Colony ghoomo")),
-    (At.visible = !!Ae),
+  if (!Ge && Ct !== (Ae?.id ?? "__none__")) {
+    Ct = Ae?.id ?? "__none__";
+    const interactBtn = z("interact");
+    if (interactBtn) {
+      interactBtn.disabled = !Ae;
+      interactBtn.hidden = !Ae;
+      interactBtn.style.display = Ae ? "inline-flex" : "none";
+      if (Ae) {
+        interactBtn.classList.toggle(
+          "gate-celebration-btn",
+          Ae.id === "gate" || Ae.type === "stage-curtain",
+        );
+        if (Ae.id === "gate") {
+          interactBtn.textContent = "go to celebration pawrtyy";
+        } else if (Ae.type === "stage-curtain") {
+          interactBtn.textContent = Ae.name;
+        } else {
+          interactBtn.innerHTML = `<kbd>E</kbd> ${Ae.name}`;
+        }
+      } else {
+        interactBtn.classList.remove("gate-celebration-btn");
+      }
+    }
+  }
+  ((At.visible = !!Ae),
     Ae && At.position.set(Ae.x, 0.16, Ae.z),
     dr.update(y, tt(y), pe, ve),
     da.update({ zone: y.zone, x: K.x, z: K.z }),
@@ -9087,42 +9148,11 @@ function So(e) {
     ue.update(t, ve),
     Mr(),
     pe.update(bt ? { ...y, night: !0 } : y, ve),
-    y.zone === "home" &&
-      y.delivered.length === 3 &&
-      !y.soanReturned &&
-      !Va &&
-      ((Va = !0), q.mission(), oe(Q("doorbell"))),
-    y.night &&
-      !Je.active &&
-      !bt &&
-      (y.zone !== "home" || K.z > 10) &&
-      Math.floor(ve / 4) !== Math.floor((ve - t) / 4) &&
-      (Me
-        ? Ie.push(
-            Me.createSkyBurst(ce, {
-              x: (Math.random() - 0.5) * 45,
-              y: 12 + Math.random() * 6,
-              z: K.z - 35,
-            }),
-          )
-        : Ne(
-            () => import("./night-Drgva5Cr.js"),
-            __vite__mapDeps([0, 1, 2, 3, 4]),
-          ).then((o) => (Me = o))),
     pe.targets
       .filter((o) => o.mesh && o.type === "clean")
       .forEach((o) => (o.mesh.visible = !y.cleaned.includes(o.id))),
     it.update(ie.open ? 0 : t),
-    q.ambience(t, y.zone, y.night || bt),
-    (Wt.visible =
-      y.soanStarted &&
-      !y.soanReturned &&
-      y.delivered.length < 3 &&
-      !pt &&
-      !Be.active &&
-      !Wa.active &&
-      !it.active &&
-      !Oe.active),
+    (Wt.visible = !1),
     (Ze = Et.damp(Ze, y.night || bt ? 1 : 0, 0.65, t)),
     Ta.copy(pr).lerp(fr, Ze),
     me.setClearColor(Ta),
@@ -9134,7 +9164,16 @@ function So(e) {
     (rn.intensity = Ze * (y.zone === "home" ? 4 : 1.3)),
     Me && ((Tn ||= Me.createNightSky(ce)), Tn.update(Ze)),
     (Ie = Ie.filter((o) => o.update(t))),
-    !$e.active && le)
+    window.__celebrationCameraOverride && !$e.active && !Ee && !Je.active)
+  ) {
+    const camOv = window.__celebrationCameraOverride;
+    sa.set(camOv.pos[0], camOv.pos[1], camOv.pos[2]);
+    ae.position.lerp(sa, 1 - Math.exp(-t * 6));
+    Ia.set(camOv.lookAt[0], camOv.lookAt[1], camOv.lookAt[2]);
+    ae.lookAt(Ia);
+  } else if (
+    !$e.active &&
+    le
   )
     Zo(ae, K, he, Ve);
   else if (!$e.active) {
@@ -9225,12 +9264,12 @@ Ki({
 });
 function fa() {
   (de(
-    '<span class="eyebrow">DIWALI MELA · KAHANI POORI</span><h2>Happy Diwali!</h2><p>Ghar roshan, pooja poori aur mohalla fireworks show bhi dekh liya. Ab mela ghoomo, ya ek nayi Diwali shuru karo.</p><div class="action-row"><button id="keep-playing" class="primary">Ghoomte raho</button><button id="share-game" class="secondary">Doston ke saath share karo</button><button id="restart-game" class="secondary">Game restart karo</button></div><p id="finish-status" role="status">Preview abhi private hai; link milne se access nahi badlega.</p>',
+    '<span class="eyebrow">2ND MONTH ANNIVERSARY</span><h2>Happy 2nd Month Anniversary!</h2><p>iglu~uglu house aur Celebration Pawrtyy — celebrate together!</p><div class="action-row"><button id="keep-playing" class="primary">Ghoomte raho</button><button id="share-game" class="secondary">Share karo</button><button id="restart-game" class="secondary">Restart karo</button></div><p id="finish-status" role="status"></p>',
   ),
     (z("keep-playing").onclick = () => ie.close()));
   const e = document.createElement("button");
   ((e.className = "secondary"),
-    (e.textContent = "Diwali ki photo banao"),
+    (e.textContent = "Anniversary photo banao"),
     (e.onclick = ma),
     z("finish-status").before(e),
     (z("share-game").onclick = async () => {
@@ -9238,7 +9277,7 @@ function fa() {
         z("finish-status").textContent = await sr({
           share: navigator.share?.bind(navigator),
           clipboard: navigator.clipboard,
-          url: "https://apni-diwali-shanti-nagar.jazzyrhino32.chatgpt.site/",
+          url: location.href,
         });
       } catch {
         z("finish-status").textContent =
@@ -9247,13 +9286,13 @@ function fa() {
     }),
     (z("restart-game").onclick = () => {
       (de(
-        '<h2>Nayi Diwali shuru karein?</h2><p>Wallet aur missions shuru se honge. Pichhle game ka backup isi device par rahega.</p><button id="restart-confirm" class="primary">Haan, restart karo</button><button id="restart-cancel" class="secondary">Abhi nahi</button><p id="restart-status" role="status"></p>',
+        '<h2>Restart karein?</h2><p>Shuru se iglu~uglu house par wapas jaayenge.</p><button id="restart-confirm" class="primary">Haan, restart karo</button><button id="restart-cancel" class="secondary">Abhi nahi</button><p id="restart-status" role="status"></p>',
       ),
         (z("restart-cancel").onclick = fa),
         (z("restart-confirm").onclick = async () => {
           if (!tr(Ye, y)) {
             z("restart-status").textContent =
-              "Save nahi hua. Restart roka gaya; purana game safe hai.";
+              "Save nahi hua. Restart roka gaya; purana save safe hai.";
             return;
           }
           (ro.reset(),
@@ -9263,7 +9302,7 @@ function fa() {
             (Ka = -60),
             await Gt("home", !0),
             Fe(),
-            oe(Q("mother_start")));
+            oe("Welcome back to iglu~uglu house! Happy 2nd Month Anniversary 💖"));
         }));
     }));
 }
@@ -9272,17 +9311,17 @@ function ma() {
   const e = document.createElement("canvas");
   ((e.width = 1e3), (e.height = 680));
   const t = e.getContext("2d");
-  ((t.fillStyle = "#173e35"),
+  ((t.fillStyle = "#2d1438"),
     t.fillRect(0, 0, 1e3, 680),
     t.drawImage(me.domElement, 20, 85, 960, 510),
-    (t.fillStyle = "#f4d598"),
+    (t.fillStyle = "#ffb6d9"),
     (t.font = "bold 36px Georgia"),
-    t.fillText("DIWALI MELA", 30, 53),
+    t.fillText("2ND MONTH ANNIVERSARY • IGLU & UGLU", 30, 53),
     (t.font = "18px sans-serif"),
-    t.fillText("Ghar roshan. Sab saath. Happy Diwali!", 30, 640));
+    t.fillText("Two Months of Love • Forever & Always 💖", 30, 640));
   const a = e.toDataURL("image/png");
   (de(
-    '<span class="eyebrow">APNI DIWALI KI YAAD</span><h2>Ek photo toh banti hai!</h2><img id="memory-photo" alt="Tumhari Diwali Mela ki photo" style="width:100%;border-radius:10px"><p>Photo tumhare device par save hogi.</p><a id="memory-download" class="primary" download="diwali-mela-yaad.png">Photo save karo</a>',
+    '<span class="eyebrow">2ND MONTH ANNIVERSARY MEMORY</span><h2>Ek photo toh banti hai!</h2><img id="memory-photo" alt="Tumhari Anniversary photo" style="width:100%;border-radius:10px"><p>Photo tumhare device par save hogi.</p><a id="memory-download" class="primary" download="anniversary-memory.png">Photo save karo</a>',
   ),
     (z("memory-photo").src = a),
     (z("memory-download").href = a));
@@ -9291,44 +9330,13 @@ z("finish").onclick = fa;
 z("mission").onclick = () => {
   if (fe(y)) {
     (de(
-      `<span class="eyebrow">${Za[y.mode].title}</span><h2>Sab free. Bas enjoy karo!</h2><p>Kapde pehno, rides lo, movies dekho aur Bag se patakhe ya laddoo gun chalao. Koi game paise nahi lagte.</p><button id="free-mode-change" class="primary">Mode badlo</button>`,
+      `<span class="eyebrow">${Za[y.mode].title}</span><h2>2nd Month Anniversary Celebration 💖</h2><p>Cozy bedroom, cute outfits, hold hands, voice call aur Celebration Pawrtyy — sab unlocked hai!</p><button id="free-mode-change" class="primary">Switch Room / Mode</button>`,
     ),
       (z("free-mode-change").onclick = go));
     return;
   }
-  if (
-    tt(y) === 9 &&
-    !(
-      y.zone === "neighborhood" &&
-      y.crackerLesson.started &&
-      !y.crackerLesson.done
-    )
-  ) {
-    fa();
-    return;
-  }
-  if (tt(y) === 0 && y.zone === "home") {
-    (de(
-      `<span class="eyebrow">SAFAI · 4 AASAAN KAAM</span><h2>Laal circle. Bas ek tap!</h2><p>Bedroom ki laal jagah ke paas jao. Neeche jo safai ka button aaye, us par ek baar tap karo. Jhaadu ya kapda apne aap chalega.</p><ul class="safai-checklist">${Z.chores.map((e) => `<li>${y.cleaned.includes(e.id) ? "✓" : "○"} ${e.name}</li>`).join("")}</ul><button id="safai-guide" class="primary">Agli safai ki jagah dikhao</button>`,
-    ),
-      (z("safai-guide").onclick = () => {
-        (ie.close(), y.started || ee({ type: "start" }));
-        const e = Z.chores
-          .filter((t) => !y.cleaned.includes(t.id))
-          .sort(
-            (t, a) =>
-              Math.hypot(t.x - K.x, t.z - K.z) -
-              Math.hypot(a.x - K.x, a.z - K.z),
-          )[0];
-        e &&
-          ((he = Math.atan2(K.x - e.x, K.z - e.z)),
-          (Ve = -0.25),
-          oe(`${e.name}. Laal circle ke paas jaakar safai par ek tap karo.`));
-      }));
-    return;
-  }
   de(
-    `<span class="eyebrow">DIWALI MELA · APNI MARZI KI KAHANI</span><h2>${z("mission-title").textContent}</h2><p>${z("mission-text").textContent}</p><p>${z("mission-count").textContent}</p>`,
+    `<span class="eyebrow">2ND MONTH ANNIVERSARY</span><h2>${z("mission-title").textContent}</h2><p>${z("mission-text").textContent}</p><p>${z("mission-count").textContent}</p>`,
   );
 };
 z("mission").onkeydown = (e) => {
@@ -9337,13 +9345,9 @@ z("mission").onkeydown = (e) => {
 };
 requestAnimationFrame(So);
 oe(
-  fe(y)
-    ? "Diwali ki raat shuru! Bazaar, kapde, patakhe aur jhoole—sab free. Bas enjoy karo."
-    : y.zone !== "home"
-      ? "Sharma Colony: Ghoomo, bazaar dekho. Ghar ki kahani jab mann kare continue karna."
-      : y.started
-        ? "Wapas aa gaye! Tumhari Diwali wahi se shuru."
-        : Q("mother_start"),
+  y.zone === "home"
+    ? "Welcome to iglu~uglu house! Happy 2nd Month Anniversary 💖✨"
+    : "Welcome to the Celebration Pawrtyy! Happy 2nd Month Anniversary 💖✨",
 );
 if (!y.avatar) {
   const initRole =
@@ -9896,11 +9900,11 @@ function startProposalCutscene(isRemote = false) {
     sendPeerData({ type: "proposal_start" });
   }
 
-  // Ensure couple is in neighborhood square
-  if (y.zone !== "neighborhood") {
+  // Ensure couple is in celebration venue
+  if (y.zone !== "celebration") {
     K.set(0, 0, 7);
     je.group.rotation.y = 0;
-    try { q.setZone("neighborhood"); } catch {}
+    try { q.setZone("celebration"); } catch {}
   }
   y.night = true;
 
@@ -10012,7 +10016,7 @@ function onProposalAccepted(isRemote = false) {
     setTimeout(() => { banner.style.display = "none"; }, 8000);
   }
 
-  oe("💍 PROPOSAL ACCEPTED! She said YES! Happy Diwali my love! 💖✨", null, 6000);
+  oe("💍 PROPOSAL ACCEPTED! She said YES! Happy 2nd Month Anniversary my love! 💖✨", null, 6000);
 }
 
 // Wire Proposal Acceptance button
@@ -10031,6 +10035,12 @@ if (propHudBtn) {
   };
 }
 window.changeZone = Gt;
+window.teleportInCelebration = (x, z) => {
+  if (typeof K !== "undefined" && typeof je !== "undefined") {
+    K.set(x, 0, z);
+    je.group.position.set(x, 0, z);
+  }
+};
 window.mountRideTogether = mountRideTogether;
 window.dismountRideTogether = dismountRideTogether;
 window.startProposalCutscene = startProposalCutscene;
@@ -10046,6 +10056,7 @@ const holdHandsBtn = document.getElementById("btn-hold-hands");
 if (holdHandsBtn) {
   holdHandsBtn.onclick = () => {
     window.couplePhase3.isHoldingHands = !window.couplePhase3.isHoldingHands;
+    window.couplePhase3.holdChangedAt = performance.now();
     if (window.couplePhase3.isHoldingHands) {
       holdHandsBtn.classList.add("active");
       holdHandsBtn.textContent = "💔 Release Hands";
@@ -10102,11 +10113,17 @@ function onReceiveRPC(data) {
     case "REQUEST_STATE": {
       const myRole = window.playerRole || (isGirl ? "girl" : "boy");
       const myName = localStorage.getItem("couple_player_name") || (myRole === "girl" ? "Trapti 💖" : "Iglu 💙");
+      const stState = pe?.stageEngine?.getState?.();
       sendPeerData({
         type: "FULL_STATE",
         role: myRole,
         name: myName,
         outfit: y?.avatar?.outfit,
+        zone: y?.zone || "home",
+        currentStage: stState?.currentStage || 0,
+        revealedStage: stState?.revealedStage || 1,
+        cakeCutDone: !!stState?.cakeCutDone,
+        stage8Revealed: !!stState?.stage8Revealed,
         p: [Number(K.x.toFixed(3)), Number(K.y.toFixed(3)), Number(K.z.toFixed(3))],
         r: Number(je.group.rotation.y.toFixed(3)),
         isHoldingHands: !!window.couplePhase3?.isHoldingHands,
@@ -10114,10 +10131,73 @@ function onReceiveRPC(data) {
       });
       break;
     }
+    case "STAGE_CURTAIN_REVEAL": {
+      if (data.stage) {
+        pe?.stageEngine?.revealStageCurtain?.(data.stage, true);
+      }
+      break;
+    }
+    case "STAGE_ENTER": {
+      if (data.stage) {
+        if (y.zone !== "celebration") {
+          Gt("celebration", false, true).then(() => {
+            pe?.stageEngine?.enterStage?.(data.stage, true);
+          });
+        } else {
+          pe?.stageEngine?.enterStage?.(data.stage, true);
+        }
+      }
+      break;
+    }
+    case "CAKE_CUT_START": {
+      pe?.stageEngine?.startCakeCuttingCutscene?.(true);
+      break;
+    }
+    case "STAGE8_REVEAL": {
+      pe?.stageEngine?.revealStage8?.(true);
+      break;
+    }
+    case "DANCE_SONG_SELECT": {
+      if (typeof data.index === "number") {
+        pe?.stageEngine?.selectDanceSong?.(data.index, true);
+      }
+      break;
+    }
+    case "DANCE_STEP_START": {
+      if (data.stepId) {
+        pe?.stageEngine?.startDanceStep?.(data.stepId, true);
+      }
+      break;
+    }
+    case "ZONE_TRANSITION": {
+      if (data.zone && y.zone !== data.zone) {
+        if (data.preserveHoldHands !== undefined) {
+          window.couplePhase3.isHoldingHands = !!data.preserveHoldHands;
+          const bBtn = document.getElementById("btn-hold-hands");
+          if (bBtn) {
+            bBtn.classList.toggle("active", window.couplePhase3.isHoldingHands);
+            bBtn.textContent = window.couplePhase3.isHoldingHands ? "💔 Release Hands" : "🤝 Hold Hands";
+          }
+        }
+        Gt(data.zone, false, true);
+      }
+      break;
+    }
     case "FULL_STATE": {
       const partner = getOrCreateCouplePartner(data.role, data.name, data.outfit);
       if (data.outfit && partner) {
         Xn(partner, { gender: data.role || (isGirl ? "boy" : "girl"), outfit: data.outfit });
+      }
+      if (data.zone && y.zone !== data.zone && data.isHoldingHands) {
+        Gt(data.zone, false, true).then(() => {
+          if (data.revealedStage) pe?.stageEngine?.revealStageCurtain?.(data.revealedStage, true);
+          if (data.currentStage > 0) pe?.stageEngine?.enterStage?.(data.currentStage, true);
+          if (data.stage8Revealed) pe?.stageEngine?.revealStage8?.(true);
+        });
+      } else if (y.zone === "celebration") {
+        if (data.revealedStage) pe?.stageEngine?.revealStageCurtain?.(data.revealedStage, true);
+        if (data.currentStage > 0) pe?.stageEngine?.enterStage?.(data.currentStage, true);
+        if (data.stage8Revealed) pe?.stageEngine?.revealStage8?.(true);
       }
       if (data.p && Number.isFinite(data.p[0]) && Number.isFinite(data.p[2])) {
         window.remoteTargetPosition.set(data.p[0], data.p[1] || 0, data.p[2]);
@@ -10132,7 +10212,7 @@ function onReceiveRPC(data) {
       if (typeof pe !== "undefined" && pe?.companion) {
         pe.companion.group.visible = false;
       }
-      if (data.isHoldingHands !== undefined) {
+      if (data.isHoldingHands !== undefined && performance.now() - (window.couplePhase3.holdChangedAt || 0) > 1500) {
         window.couplePhase3.isHoldingHands = !!data.isHoldingHands;
         const bBtn = document.getElementById("btn-hold-hands");
         if (bBtn) {
@@ -10163,7 +10243,12 @@ function onReceiveRPC(data) {
       }
       window.remoteTargetAnim = data.anim || "idle";
       partner.group.visible = true;
-      if (data.hold !== undefined && data.hold !== window.couplePhase3.isHoldingHands) {
+      if (
+        data.hold !== undefined &&
+        data.hold !== window.couplePhase3.isHoldingHands &&
+        performance.now() - (window.couplePhase3.holdChangedAt || 0) > 1500 &&
+        window.playerRole === "girl"
+      ) {
         window.couplePhase3.isHoldingHands = !!data.hold;
         const bBtn = document.getElementById("btn-hold-hands");
         if (bBtn) {
@@ -10912,36 +10997,16 @@ initPeerJSMultiplayer();
 
 
 // ==============================================================
-// TECHNICAL FIX: TOP BAR CONTROLS, CAMERA POV & MULTI-TRACK PLAYER
+// TOP BAR CONTROLS & CAMERA POV (Auto-Playing Music Removed)
 // ==============================================================
 
-window.toggleRadioDock = function(forceOpen) {
-  const rd = document.getElementById("radio-dock");
-  if (!rd) return;
-  const isCurrentlyOpen = rd.classList.contains("open") && rd.style.display !== "none" && !rd.hasAttribute("hidden");
-  const willOpen = forceOpen !== undefined ? forceOpen : !isCurrentlyOpen;
-  if (willOpen) {
-    rd.hidden = false;
-    rd.removeAttribute("hidden");
-    rd.classList.add("open");
-    rd.style.setProperty("display", "block", "important");
-    rd.style.visibility = "visible";
-    rd.style.zIndex = "120";
-    playSong(currentSongIndex);
-  } else {
-    rd.hidden = true;
-    rd.setAttribute("hidden", "");
-    rd.classList.remove("open");
-    rd.style.setProperty("display", "none", "important");
-  }
-};
+window.toggleRadioDock = function() {};
 
 function setupTopToolsAndControls() {
   window.localAvatar = je;
   window.ne = ne;
   updateProposalButtonVisibility();
-  updateProposalButtonVisibility();
-  const topButtons = document.querySelectorAll(".top-tools button, #radio-dock button, #couple-actions-dock button, #mela-market-modal button, #ride-controls button, #proposal-modal button");
+  const topButtons = document.querySelectorAll(".top-tools button, #couple-actions-dock button, #mela-market-modal button, #ride-controls button, #proposal-modal button, #host-stage-debug button, #btn-cut-cake, #dance-stage-panel button");
   topButtons.forEach(btn => {
     btn.disabled = false;
     btn.removeAttribute("disabled");
@@ -10963,231 +11028,12 @@ function setupTopToolsAndControls() {
       oe(le ? "Camera: 1st-Person Eye POV" : "Camera: 3rd-Person Follow POV", null, 2000);
     };
   }
-
-  const mBtn = document.getElementById("music");
-  if (mBtn) {
-    mBtn.onclick = (e) => {
-      e.stopPropagation();
-      window.toggleRadioDock();
-    };
-  }
 }
 setInterval(setupTopToolsAndControls, 1500);
 setupTopToolsAndControls();
 
-// --- Multi-Track Playlist Controller ---
-const ROMANTIC_PLAYLIST = [
-  { id: "b5WF7yZcc1w", title: "1. Ghar More Pardesiya", duration: "4:32", baseFreq: 330 },
-  { id: "P8PWN1OmZOA", title: "2. Aaj Phir Tum Pe Pyar Aaya Hai", duration: "4:18", baseFreq: 261.63 },
-  { id: "BddP6PYo2gs", title: "3. Mohabbat Barsa Dena Tu - Sawan Aaya Hai", duration: "4:05", baseFreq: 293.66 },
-  { id: "dsWWU5eBwQ8", title: "4. Sanam Re", duration: "4:28", baseFreq: 220 },
-  { id: "H5tJ1zB4n2E", title: "5. Kangna Tera Ni", duration: "3:45", baseFreq: 349.23 }
-];
-let currentSongIndex = 0;
-let isRadioPlaying = false;
-let synthAudioCtx = null;
-let synthGain = null;
-let synthNoteTimer = null;
-
-function initSynthAudio() {
-  if (!synthAudioCtx) {
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    if (AudioCtx) synthAudioCtx = new AudioCtx();
-  }
-  if (synthAudioCtx && synthAudioCtx.state === "suspended") {
-    synthAudioCtx.resume();
-  }
-}
-
-function startMelodyForSong(index) {
-  stopMelody();
-  initSynthAudio();
-  if (!synthAudioCtx) return;
-
-  const track = ROMANTIC_PLAYLIST[index];
-  const scale = [1, 1.125, 1.25, 1.333, 1.5, 1.667, 1.875, 2.0];
-  let step = 0;
-
-  synthGain = synthAudioCtx.createGain();
-  synthGain.gain.setValueAtTime(0.06, synthAudioCtx.currentTime);
-  synthGain.connect(synthAudioCtx.destination);
-
-  synthNoteTimer = setInterval(() => {
-    if (!isRadioPlaying || !synthAudioCtx) return;
-    try {
-      const osc = synthAudioCtx.createOscillator();
-      const noteGain = synthAudioCtx.createGain();
-      osc.type = "sine";
-      const freq = track.baseFreq * scale[step % scale.length];
-      osc.frequency.setValueAtTime(freq, synthAudioCtx.currentTime);
-      noteGain.gain.setValueAtTime(0.05, synthAudioCtx.currentTime);
-      noteGain.gain.exponentialRampToValueAtTime(0.001, synthAudioCtx.currentTime + 0.42);
-      osc.connect(noteGain);
-      noteGain.connect(synthGain);
-      osc.start();
-      osc.stop(synthAudioCtx.currentTime + 0.42);
-      step++;
-    } catch (e) {}
-  }, 450);
-}
-
-function stopMelody() {
-  if (synthNoteTimer) {
-    clearInterval(synthNoteTimer);
-    synthNoteTimer = null;
-  }
-}
-
-function updateMusicPlayerUI() {
-  const track = ROMANTIC_PLAYLIST[currentSongIndex];
-  const rTitle = document.getElementById("radio-title");
-  const rDur = document.getElementById("radio-duration");
-  const rTime = document.getElementById("radio-time");
-  const rPlay = document.getElementById("radio-play");
-  const rStatus = document.getElementById("radio-status");
-
-  if (rTitle) rTitle.textContent = track.title;
-  if (rDur) rDur.textContent = track.duration;
-  if (rTime) rTime.textContent = isRadioPlaying ? "0:15" : "0:00";
-  if (rPlay) rPlay.textContent = isRadioPlaying ? "⏸" : "▶";
-  if (rStatus) {
-    rStatus.textContent = isRadioPlaying
-      ? "♫ Ab baj raha hai: " + track.title
-      : "Radio ruka hai · Chalao dabao";
-  }
-}
-
-window.playRomanticSongNext = function() {
-  playSong(currentSongIndex + 1);
-};
-window.playRomanticSongPrev = function() {
-  playSong(currentSongIndex - 1);
-};
-window.toggleRomanticSong = function() {
-  toggleSong();
-};
-function playSong(index) {
-  currentSongIndex = (index + ROMANTIC_PLAYLIST.length) % ROMANTIC_PLAYLIST.length;
-  isRadioPlaying = true;
-  updateMusicPlayerUI();
-  startMelodyForSong(currentSongIndex);
-
-  try {
-    const ytElem = document.getElementById("youtube-player");
-    if (ytElem && window.YT && window.YT.get) {
-      const p = window.YT.get("youtube-player");
-      if (p && p.loadVideoById) {
-        p.loadVideoById({ videoId: ROMANTIC_PLAYLIST[currentSongIndex].id, startSeconds: 0 });
-        p.playVideo();
-      }
-    }
-  } catch (err) {}
-}
-
-function pauseSong() {
-  isRadioPlaying = false;
-  stopMelody();
-  updateMusicPlayerUI();
-  try {
-    const ytElem = document.getElementById("youtube-player");
-    if (ytElem && window.YT && window.YT.get) {
-      const p = window.YT.get("youtube-player");
-      if (p && p.pauseVideo) p.pauseVideo();
-    }
-  } catch (err) {}
-}
-
-function toggleSong() {
-  if (isRadioPlaying) {
-    pauseSong();
-  } else {
-    playSong(currentSongIndex);
-  }
-}
-
-// Wire Music top-bar button to toggle radio dock
-const musicTopBtn = document.getElementById("music");
-if (musicTopBtn) {
-  musicTopBtn.onclick = (e) => {
-    e.stopPropagation();
-    window.toggleRadioDock();
-  };
-}
-
-// Wire Prev, Play, Next buttons
-const btnRadioPrev = document.getElementById("radio-prev");
-const btnRadioPlay = document.getElementById("radio-play");
-const btnRadioNext = document.getElementById("radio-next");
-const btnRadioClose = document.getElementById("radio-close");
-const radioTrackList = document.getElementById("radio-track-list");
-const radioListToggle = document.getElementById("radio-list-toggle");
-
-if (btnRadioPrev) {
-  btnRadioPrev.onclick = (e) => {
-    e.stopPropagation();
-    playSong(currentSongIndex - 1);
-  };
-}
-if (false && btnRadioPrev) {
-  btnRadioPrev.onclick = (e) => {
-    e.stopPropagation();
-    playSong(currentSongIndex - 1);
-  };
-}
-if (btnRadioNext) {
-  btnRadioNext.onclick = (e) => {
-    e.stopPropagation();
-    playSong(currentSongIndex + 1);
-  };
-}
-if (false && btnRadioNext) {
-  btnRadioNext.onclick = (e) => {
-    e.stopPropagation();
-    playSong(currentSongIndex + 1);
-  };
-}
-if (btnRadioPlay) {
-  btnRadioPlay.onclick = (e) => {
-    e.stopPropagation();
-    toggleSong();
-  };
-}
-if (false && btnRadioPlay) {
-  btnRadioPlay.onclick = (e) => {
-    e.stopPropagation();
-    toggleSong();
-  };
-}
-if (btnRadioClose) {
-  btnRadioClose.onclick = (e) => {
-    e.stopPropagation();
-    window.toggleRadioDock(false);
-  };
-}
-if (radioListToggle && radioTrackList) {
-  radioListToggle.onclick = (e) => {
-    e.stopPropagation();
-    radioTrackList.hidden = !radioTrackList.hidden;
-    if (!radioTrackList.hidden) {
-      radioTrackList.innerHTML = ROMANTIC_PLAYLIST.map((t, idx) => `
-        <button type="button" class="radio-track-opt" data-idx="${idx}" style="display:block;width:100%;text-align:left;padding:8px 10px;margin:2px 0;background:${idx === currentSongIndex ? '#e91e63' : 'rgba(255,255,255,0.08)'};border:none;border-radius:6px;color:#fff;font-size:0.83rem;cursor:pointer;">
-          ${t.title} <small style="opacity:0.8;">(${t.duration})</small>
-        </button>
-      `).join("");
-      radioTrackList.querySelectorAll(".radio-track-opt").forEach(b => {
-        b.onclick = (ev) => {
-          ev.stopPropagation();
-          playSong(Number(b.dataset.idx));
-          radioTrackList.hidden = true;
-        };
-      });
-    }
-  };
-}
-updateMusicPlayerUI();
-
 // ==============================================================
-// TECHNICAL FIX: MELA MARKET STALL & HAND EQUIPMENT
+// ANNIVERSARY GIFT COUNTER & HAND EQUIPMENT
 // ==============================================================
 let currentHandMesh = null;
 

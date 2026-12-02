@@ -1,0 +1,1441 @@
+import {
+  a as Mesh,
+  n as PlaneGeometry,
+  M as MeshBasicMaterial,
+  f as CanvasTexture,
+  g as SRGBColorSpace,
+  D as DoubleSide,
+  G as Group,
+  y as createBuilder,
+  U as PointLight,
+} from "./world-opFD36TP.js";
+import { b as batchStatic } from "./environment-Dqc8w8Lp.js";
+import { createCrystallineSnowfall } from "./snowflakes.js";
+import {
+  STAGE_CONFIGS,
+  launchStageSkyCracker,
+  launchSashRibbonBlast,
+} from "./stage-fireworks.js";
+import {
+  createDreamyClouds,
+  createWhiteDoves,
+  createFallingWhiteFlowers,
+  createFallingHearts,
+} from "./stage-atmosphere.js";
+import { ANNIVERSARY_MEDIA } from "../anniversary-media.js";
+import {
+  equipSoulmatesSash,
+  createGrandAnniversaryCake,
+  createSilverCakeKnife,
+  createSkyPhotoSlideshow,
+  launchStage7FinaleCracker,
+} from "./stage7-finale.js";
+import {
+  DANCE_STEPS,
+  createStage8DanceStage,
+  createDanceChoreographer,
+} from "./stage8-dance.js";
+
+function createGlowBannerMesh(title, subtitle, width = 10, height = 2.6, borderHex = "#ffb6d9") {
+  const cvs = document.createElement("canvas");
+  cvs.width = 1024;
+  cvs.height = 256;
+  const ctx = cvs.getContext("2d");
+
+  const grad = ctx.createLinearGradient(0, 0, 1024, 256);
+  grad.addColorStop(0, "rgba(44, 16, 56, 0.94)");
+  grad.addColorStop(0.5, "rgba(74, 24, 72, 0.94)");
+  grad.addColorStop(1, "rgba(40, 14, 54, 0.94)");
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 1024, 256);
+
+  ctx.strokeStyle = borderHex;
+  ctx.lineWidth = 6;
+  ctx.strokeRect(8, 8, 1008, 240);
+  ctx.strokeStyle = "#f7c6c7";
+  ctx.lineWidth = 2;
+  ctx.strokeRect(18, 18, 988, 220);
+
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.shadowColor = "#ff69b4";
+  ctx.shadowBlur = 22;
+  ctx.fillStyle = "#fff0f7";
+  ctx.font = "bold 54px 'Segoe UI', Arial, sans-serif";
+  ctx.fillText(title, 512, subtitle ? 96 : 128, 940);
+
+  if (subtitle) {
+    ctx.shadowColor = "#d8b4f8";
+    ctx.shadowBlur = 12;
+    ctx.fillStyle = "#f3d6ff";
+    ctx.font = "600 30px 'Segoe UI', Arial, sans-serif";
+    ctx.fillText(subtitle, 512, 182, 920);
+  }
+
+  const tex = new CanvasTexture(cvs);
+  tex.colorSpace = SRGBColorSpace;
+  const mat = new MeshBasicMaterial({
+    map: tex,
+    side: DoubleSide,
+    toneMapped: false,
+  });
+  const mesh = new Mesh(new PlaneGeometry(width, height), mat);
+  mesh.userData.dynamic = true;
+  return mesh;
+}
+
+function createHeartBalloon(builder, x, y, z, colorHex, height = 1.6) {
+  const g = new Group();
+  g.position.set(x, y, z);
+  g.userData.dynamic = true;
+  g.userData.baseY = y;
+  g.userData.phase = x * 0.7 + z * 0.4;
+
+  const b = createBuilder(g);
+  const left = b.sphere(-0.14, 0.12, 0, 0.22, colorHex);
+  left.scale.set(1.0, 1.08, 0.85);
+  const right = b.sphere(0.14, 0.12, 0, 0.22, colorHex);
+  right.scale.set(1.0, 1.08, 0.85);
+  const bottom = b.cylinder(0, -0.1, 0, 0.24, 0.02, 0.34, colorHex);
+  bottom.scale.set(1.1, 1, 0.8);
+  b.cylinder(0, -height * 0.5 - 0.15, 0, 0.01, 0.01, height, 0xf7c6c7);
+
+  builder.root.add(g);
+  return g;
+}
+
+function createSideDJBooth(root, x, z, cfg) {
+  const g = new Group();
+  g.position.set(x, 0, z);
+  g.rotation.y = -Math.PI / 2; // Face inward toward hall center
+  g.userData.dynamic = true;
+  const b = createBuilder(g);
+
+  // Stylish Love-Themed DJ Console Desk
+  b.box(0, 0.75, 0, 4.2, 1.5, 1.3, 0x2c123f);
+  b.box(0, 1.54, 0, 4.4, 0.12, 1.45, 0xf7c6c7);
+  b.box(0, 0.85, 0.67, 3.8, 1.0, 0.05, 0x451b5e);
+
+  // Dual Turntables + Mixer
+  b.cylinder(-1.1, 1.63, 0, 0.38, 0.38, 0.06, cfg.djColor);
+  b.cylinder(1.1, 1.63, 0, 0.38, 0.38, 0.06, 0xff80ab);
+  b.box(0, 1.63, 0, 0.85, 0.08, 0.65, 0x1a0b26);
+
+  // Speaker Towers Left & Right
+  for (const sx of [-2.75, 2.75]) {
+    b.box(sx, 1.45, -0.1, 1.2, 2.9, 1.1, 0x1e0e2b);
+    b.cylinder(sx, 2.25, 0.46, 0.36, 0.36, 0.08, cfg.djColor);
+    b.cylinder(sx, 1.15, 0.46, 0.44, 0.44, 0.08, 0xff80ab);
+  }
+
+  // Extra rich decor for Stage 5 Proposal DJ setup
+  if (cfg.stage === 5) {
+    for (const ax of [-2.9, 2.9]) {
+      b.cylinder(ax, 2.4, -0.8, 0.12, 0.14, 4.8, 0xffb6d9);
+      b.sphere(ax, 4.8, -0.8, 0.25, 0xff2a55);
+    }
+    b.box(0, 4.8, -0.8, 6.2, 0.24, 0.24, 0xff80ab);
+  }
+
+  // DJ Sign Banner
+  const sign = createGlowBannerMesh(
+    `🎧 DJ STAGE ${cfg.stage}`,
+    cfg.title,
+    4.6,
+    1.15,
+    "#" + cfg.djColor.toString(16).padStart(6, "0"),
+  );
+  sign.position.set(0, 3.35, -0.5);
+  g.add(sign);
+
+  // 6 Animated Equalizer Bars on Console Front
+  const eqBars = [];
+  for (let i = 0; i < 6; i++) {
+    const bar = b.box(
+      -1.25 + i * 0.5,
+      0.85,
+      0.72,
+      0.28,
+      0.8,
+      0.08,
+      i % 2 === 0 ? cfg.djColor : 0xff80ab,
+    );
+    bar.userData.dynamic = true;
+    eqBars.push(bar);
+  }
+
+  // Warm Spotlight
+  const spot = new PointLight(cfg.djColor, 1.8, 16, 1.4);
+  spot.position.set(0, 4.2, 1.8);
+  g.add(spot);
+
+  root.add(g);
+  return { group: g, eqBars, spot };
+}
+
+function createStageCurtainHall(root, builder, cfg, curtainZ, hallCenterZ) {
+  const { box, sphere, cylinder } = builder;
+  const stageNum = cfg.stage;
+
+  // Hall Floor & Pastel Carpet Dance Pad
+  box(0, -0.02, hallCenterZ, 26, 0.08, 25, 0x321c47, false, "tile");
+  box(0, 0.04, hallCenterZ, 13.5, 0.05, 19, 0x4b245e);
+  box(0, 0.07, hallCenterZ, 10.5, 0.04, 15.5, 0xffdfec);
+
+  // Love-Themed Archway Pillars at Curtain Entrance (z = curtainZ)
+  for (const px of [-4.6, 4.6]) {
+    box(px, 2.5, curtainZ, 0.72, 5.0, 0.72, 0xf2d5e5, true);
+    box(px, 5.1, curtainZ, 1.0, 0.35, 1.0, 0xf7c6c7);
+    sphere(px, 5.55, curtainZ, 0.3, cfg.djColor);
+    builder.light(px, 4.7, curtainZ + 0.3, 0xffb6d9);
+  }
+  box(0, 5.05, curtainZ, 10.0, 0.52, 0.85, 0xd8b4f8);
+
+  // Glowing Entrance Arch Sign: "Stage 1" .. "Stage 6"
+  const archSign = createGlowBannerMesh(
+    `Stage ${stageNum}`,
+    cfg.title,
+    7.4,
+    1.8,
+    "#" + cfg.djColor.toString(16).padStart(6, "0"),
+  );
+  archSign.position.set(0, 6.25, curtainZ);
+  root.add(archSign);
+
+  // Side Cannon Towers flanking the entrance just inside the curtain
+  for (const cx of [-9.5, 9.5]) {
+    cylinder(cx, 0.8, curtainZ - 3.5, 0.32, 0.42, 1.6, 0x451b5e);
+    sphere(cx, 1.7, curtainZ - 3.5, 0.36, cfg.djColor);
+  }
+
+  // Rolling Velvet Curtain Veil (rolls down smoothly when stage is revealed)
+  const curtainGroup = new Group();
+  curtainGroup.position.set(0, 4.75, curtainZ);
+  curtainGroup.userData.dynamic = true;
+
+  const curtainMat = new MeshBasicMaterial({
+    color: stageNum === 1 ? 0xffdfec : cfg.djColor,
+    transparent: true,
+    opacity: 0.72,
+    side: DoubleSide,
+    toneMapped: false,
+  });
+  const curtainPlane = new Mesh(new PlaneGeometry(8.4, 4.6), curtainMat);
+  curtainPlane.position.set(0, -2.3, 0);
+  curtainGroup.add(curtainPlane);
+
+  // Decorative gold-pink tassels across curtain bottom
+  const cb = createBuilder(curtainGroup);
+  cb.box(0, -4.55, 0.05, 8.4, 0.14, 0.08, 0xf7c6c7);
+  root.add(curtainGroup);
+
+  // Glowing Soft Pathway leading up to this Curtain from South (+Z)
+  const pathwayGroup = new Group();
+  pathwayGroup.userData.dynamic = true;
+  const pb = createBuilder(pathwayGroup);
+  const pathStartZ = curtainZ + 11.5;
+  const pathLen = 10.5;
+  const pathMidZ = curtainZ + 6.0;
+  pb.box(0, 0.05, pathMidZ, 4.2, 0.03, pathLen, 0xffb6d9);
+  for (let z = curtainZ + 1.5; z <= pathStartZ; z += 1.8) {
+    pb.light(-2.0, 0.18, z, cfg.djColor);
+    pb.light(2.0, 0.18, z, 0xffb6d9);
+  }
+  root.add(pathwayGroup);
+
+  // Side DJ Booth
+  const djBooth = createSideDJBooth(root, 9.2, hallCenterZ, cfg);
+
+  // Initial visibility: only Stage 1 curtain & pathway are revealed at start
+  const isInitiallyRevealed = stageNum === 1;
+  curtainGroup.visible = isInitiallyRevealed;
+  curtainGroup.scale.y = isInitiallyRevealed ? 1 : 0.02;
+  pathwayGroup.visible = isInitiallyRevealed;
+
+  return {
+    stage: stageNum,
+    cfg,
+    curtainZ,
+    hallCenterZ,
+    curtainGroup,
+    curtainMat,
+    pathwayGroup,
+    djBooth,
+    revealed: isInitiallyRevealed,
+    entered: false,
+    revealProgress: isInitiallyRevealed ? 1 : 0,
+  };
+}
+
+export function build(root) {
+  const builder = createBuilder(root);
+  const { box, sphere, cylinder, plant } = builder;
+
+  builder.bounds = { minX: -28, maxX: 28, minZ: -208, maxZ: 34 };
+  builder.spawn = { x: 0, z: 24 };
+  builder.camera = { radius: 19, pitch: 0.68, yaw: 0 };
+
+  // Continuous Open-Sky Twilight Ground Plane (extended through Stage 8 Dance Floor)
+  box(0, -0.35, -86, 120, 0.5, 272, 0x221332);
+  box(0, -0.05, -86, 56, 0.1, 246, 0x2f1a45, false, "tile");
+
+  // Entrance Promenade (z = 12..32)
+  box(0, 0.02, 22, 5.2, 0.04, 20, 0xe89eb8);
+  box(0, 0.03, 22, 4.4, 0.04, 20, 0xffc6df);
+  for (let z = 13; z <= 30; z += 1.6) {
+    for (const side of [-2.35, 2.35]) {
+      const petal = box(
+        side + Math.sin(z * 1.7) * 0.2,
+        0.055,
+        z,
+        0.26,
+        0.02,
+        0.18,
+        Math.abs(Math.round(z)) % 2 === 0 ? 0xff7aa8 : 0xd8b4f8,
+      );
+      petal.rotation.y = z * 0.8;
+    }
+  }
+
+  // Grand Southern Entrance Archway & Return Gate to iglu~uglu house
+  for (const x of [-4.2, 4.2]) {
+    box(x, 2.4, 29.5, 0.65, 4.8, 0.65, 0xf2d5e5, true);
+    box(x, 4.9, 29.5, 0.9, 0.3, 0.9, 0xf7c6c7);
+    builder.light(x, 4.6, 29.5, 0xffb6d9);
+  }
+  box(0, 4.85, 29.5, 9.2, 0.45, 0.75, 0xd8b4f8);
+  const entranceBanner = createGlowBannerMesh(
+    "💖 2ND MONTH ANNIVERSARY • PAWRTYY 💖",
+    "Walk North to Begin Stage 1 • how we met",
+    8.2,
+    1.95,
+  );
+  entranceBanner.position.set(0, 6.0, 29.5);
+  root.add(entranceBanner);
+
+  builder.targets.push({
+    id: "home-gate",
+    type: "portal",
+    destination: "home",
+    name: "← Back to iglu~uglu house",
+    x: 0,
+    z: 30,
+    reach: 2.6,
+  });
+
+  // Fairy Light Poles flanking the corridor (all the way through Stage 7 & 8)
+  const fairyBulbs = [];
+  for (let z = 22; z >= -196; z -= 13) {
+    for (const x of [-12.5, 12.5]) {
+      cylinder(x, 2.1, z, 0.09, 0.13, 4.2, 0xf7c6c7);
+      const bulb = sphere(x, 4.25, z, 0.22, 0xffd6e7);
+      bulb.userData.dynamic = true;
+      fairyBulbs.push(bulb);
+      plant(x + Math.sign(x) * 2.2, z, 1.15);
+    }
+  }
+
+  // Build 6 Sequential Curtain Halls (Stages 1 to 6)
+  const halls = STAGE_CONFIGS.map((cfg, idx) => {
+    const curtainZ = 12 - idx * 26;
+    const hallCenterZ = curtainZ - 12;
+    return createStageCurtainHall(root, builder, cfg, curtainZ, hallCenterZ);
+  });
+
+  // Stage 7 — Final Curtain & Grand Anniversary Finale (curtainZ = -144, hallCenterZ = -156)
+  const stage7Cfg = {
+    stage: 7,
+    title: "Grand Anniversary Finale 💖",
+    djColor: 0xff69b4,
+    sashColors: [0x3b82f6, 0x60a5fa, 0xffb6d9, 0xff80ab, 0xef4444],
+    sparkle: true,
+  };
+  const stage7Hall = createStageCurtainHall(root, builder, stage7Cfg, -144, -156);
+  // Richer Stage 7 Terrace & Illuminated Carpet leading toward Cake & Stage 8
+  box(0, 0.08, -156, 22, 0.08, 22, 0x4b245e);
+  box(0, 0.12, -156, 17, 0.05, 19, 0xffb6d9);
+
+  const grandCake = createGrandAnniversaryCake();
+  grandCake.group.position.set(0, 0.05, -182);
+  grandCake.group.visible = false;
+  root.add(grandCake.group);
+
+  const skySlideshow = createSkyPhotoSlideshow(
+    root,
+    ANNIVERSARY_MEDIA?.slideshowPhotos || [],
+    { x: 0, y: 10.6, z: -172 },
+  );
+
+  // Stage 8 — Final Couple Dance Floor Reveal (zCenter = -186)
+  const stage8Floor = createStage8DanceStage(root, -186);
+
+  // Floating Heart Balloons along Entrance & Halls (including Stage 7)
+  const balloons = [
+    createHeartBalloon(builder, -3.5, 3.1, 27.5, 0xff80ab, 1.9),
+    createHeartBalloon(builder, 3.5, 3.1, 27.5, 0xd8b4f8, 1.9),
+    ...[...halls, stage7Hall].flatMap((h) => [
+      createHeartBalloon(builder, -6.2, 3.4, h.curtainZ - 1.5, h.cfg.djColor, 2.0),
+      createHeartBalloon(builder, 6.2, 3.4, h.curtainZ - 1.5, 0xffb6d9, 2.0),
+    ]),
+  ];
+
+  // Context-Only "Enter Stage X Curtain" Targets (Stages 1..7)
+  [...halls, stage7Hall].forEach((h) => {
+    builder.targets.push({
+      id: `enter-stage-${h.stage}`,
+      type: "stage-curtain",
+      stage: h.stage,
+      name: `Enter Stage ${h.stage} Curtain`,
+      x: 0,
+      z: h.curtainZ + 1.4,
+      reach: 3.1,
+    });
+  });
+
+  // --------------------------------------------------------------------------
+  // Ambient Sky & Particle Systems (Controlled per Active Stage)
+  // --------------------------------------------------------------------------
+  // 1. Crystalline Snowfall (White for Stage 1; reusable for Stage 7 #ffb6d9)
+  const snowfall = createCrystallineSnowfall(root, {
+    color: 0xffffff,
+    count: 240,
+    area: { x: 52, y: 24, z: 54 },
+    center: { x: 0, y: 12, z: 4 },
+    size: 0.48,
+    speed: 1.1,
+  });
+  builder.snowfall = snowfall;
+  if (typeof window !== "undefined") {
+    window.__celebrationSnowfall = snowfall;
+  }
+
+  // Stage 7 & 8 Baby-Pink Crystalline Snowfall (covers z = -134..-210)
+  const pinkSnowfall = createCrystallineSnowfall(root, {
+    color: 0xffb6d9,
+    count: 260,
+    area: { x: 64, y: 26, z: 76 },
+    center: { x: 0, y: 12, z: -172 },
+    size: 0.52,
+    speed: 1.05,
+  });
+  pinkSnowfall.setVisible(false);
+  if (typeof window !== "undefined") {
+    window.__celebrationPinkSnowfall = pinkSnowfall;
+  }
+
+  // 2. Stage 1 Open Dreamy Sky Clouds, White Doves & Falling White Flowers
+  const stage1Clouds = createDreamyClouds(root, { zCenter: 0, count: 10 });
+  const stage1Doves = createWhiteDoves(root, { zCenter: 0, count: 8 });
+  const stage1Flowers = createFallingWhiteFlowers(root, {
+    center: { x: 0, y: 12, z: 0 },
+    area: { x: 26, y: 20, z: 26 },
+    count: 110,
+  });
+  // Visible immediately at entrance/Stage 1
+  stage1Clouds.setVisible(true);
+  stage1Doves.setVisible(true);
+  stage1Flowers.setVisible(true);
+
+  // 3. Stage 4 Continuous Romantic Red Heart Rain
+  const stage4HeartRain = createFallingHearts(root, {
+    center: { x: 0, y: 12, z: halls[3].hallCenterZ },
+    area: { x: 26, y: 22, z: 26 },
+    count: 190,
+    mode: "rain",
+  });
+  stage4HeartRain.setVisible(false);
+
+  // 4. Stage 5 Plentiful Red Heart Snow Drift
+  const stage5HeartSnow = createFallingHearts(root, {
+    center: { x: 0, y: 12, z: halls[4].hallCenterZ },
+    area: { x: 26, y: 22, z: 26 },
+    count: 200,
+    mode: "snow",
+  });
+  stage5HeartSnow.setVisible(false);
+
+  // --------------------------------------------------------------------------
+  // Sequential Stage Audio, Curtain Reveal & Finale / Dance Engine (Stages 1-8)
+  // --------------------------------------------------------------------------
+  const allHalls = [...halls, stage7Hall];
+  let currentStage = 0; // 0 = not yet entered Stage 1; 1..7 = active stage; 8 = dance stage
+  let revealedStage = 1; // Stage 1 curtain is revealed from the start
+  let activeEffects = [];
+  let crackerLoopTimer = null;
+  let stage7FinaleTimer = null;
+  let stageAudio = typeof Audio !== "undefined" ? new Audio() : null;
+  let audioFadeInterval = null;
+  let playerPosRef = null;
+
+  // Stage 7 & 8 state
+  let soulmatesUnlocked = false;
+  let cakeGliding = false;
+  let cakeGlideElapsed = 0;
+  let cakeArrived = false;
+  let cakeCutStarted = false;
+  let cakeCutsceneActive = false;
+  let cakeCutsceneElapsed = 0;
+  let cakeCutDone = false;
+  let silverKnife = null;
+  let selectedDanceSongIdx = 0;
+  let danceSongPlaying = false;
+
+  if (stageAudio) {
+    stageAudio.preload = "auto";
+    stageAudio.loop = false;
+  }
+
+  function getCoupleAvatars() {
+    const isGirl = window.playerRole === "girl";
+    const local = window.localAvatar;
+    const partner = window.getOrCreateCouplePartner?.();
+    return {
+      boy: isGirl ? partner : local,
+      girl: isGirl ? local : partner,
+    };
+  }
+
+  function ensureBothSoulmatesSashes() {
+    const { boy, girl } = getCoupleAvatars();
+    if (boy) equipSoulmatesSash(boy);
+    if (girl) equipSoulmatesSash(girl);
+  }
+
+  const danceChoreographer = createDanceChoreographer({
+    zCenter: -186,
+    getCoupleAvatars,
+    onBurst() {
+      const { boy } = getCoupleAvatars();
+      const bx = boy?.group?.position?.x || 0;
+      const bz = boy?.group?.position?.z || -186;
+      window.spawnCoupleHeartParticles?.(bx, 1.8, bz, "heart");
+      launchSashRibbonBlast(
+        root,
+        {
+          leftOrigin: { x: -6.5, y: 1.5, z: -184 },
+          rightOrigin: { x: 6.5, y: 1.5, z: -184 },
+          colors: [0xff69b4, 0xd8b4f8, 0x93c5fd, 0xffd700],
+          sparkle: true,
+        },
+        activeEffects,
+      );
+    },
+    onStepFinish() {
+      const { boy, girl } = getCoupleAvatars();
+      if (boy) boy.group.position.y = 0;
+      if (girl) girl.group.position.y = 0;
+      if (typeof window !== "undefined") {
+        window.__celebrationCutsceneLock = false;
+        window.__celebrationCameraOverride = null;
+      }
+      updateDancePanelUI();
+    },
+  });
+
+  function stopStageAudio() {
+    if (audioFadeInterval) {
+      clearInterval(audioFadeInterval);
+      audioFadeInterval = null;
+    }
+    if (stageAudio) {
+      stageAudio.onended = null;
+      try {
+        stageAudio.pause();
+        stageAudio.currentTime = 0;
+      } catch {}
+    }
+    danceSongPlaying = false;
+  }
+
+  function stopCrackerLoop() {
+    if (crackerLoopTimer) {
+      clearInterval(crackerLoopTimer);
+      crackerLoopTimer = null;
+    }
+  }
+
+  function clearStage7Timer() {
+    if (stage7FinaleTimer) {
+      clearTimeout(stage7FinaleTimer);
+      stage7FinaleTimer = null;
+    }
+  }
+
+  function playTrackUrl(url, { loop = false, onEnded = null } = {}) {
+    stopStageAudio();
+    if (!stageAudio || !url) return;
+    stageAudio.src = url;
+    stageAudio.loop = loop;
+    stageAudio.volume = 0.02;
+    stageAudio.onended = onEnded || null;
+
+    stageAudio.play().catch(() => {
+      const resumeOnce = () => {
+        stageAudio.play().catch(() => {});
+        window.removeEventListener("pointerdown", resumeOnce);
+      };
+      window.addEventListener("pointerdown", resumeOnce, { once: true });
+    });
+
+    audioFadeInterval = setInterval(() => {
+      if (!stageAudio || stageAudio.paused) {
+        clearInterval(audioFadeInterval);
+        audioFadeInterval = null;
+        return;
+      }
+      if (stageAudio.volume < 0.75) {
+        stageAudio.volume = Math.min(0.75, stageAudio.volume + 0.08);
+      } else {
+        clearInterval(audioFadeInterval);
+        audioFadeInterval = null;
+      }
+    }, 60);
+  }
+
+  function playStageAudio(stageNum) {
+    stopStageAudio();
+    if (!stageAudio) return;
+    const url = ANNIVERSARY_MEDIA?.stageSongs?.[stageNum - 1];
+    if (!url) return;
+
+    stageAudio.src = url;
+    stageAudio.loop = false;
+    stageAudio.volume = 0.02;
+
+    stageAudio.onended = () => {
+      if (currentStage === stageNum && stageNum >= 1 && stageNum <= 6) {
+        const nextStage = stageNum + 1;
+        revealStageCurtain(nextStage, false);
+      }
+    };
+
+    const tryPlay = () => {
+      stageAudio.play().catch(() => {
+        // Retry once on next pointer interaction if autoplay blocked
+        const resumeOnce = () => {
+          if (currentStage === stageNum) {
+            stageAudio.play().catch(() => {});
+          }
+          window.removeEventListener("pointerdown", resumeOnce);
+        };
+        window.addEventListener("pointerdown", resumeOnce, { once: true });
+      });
+    };
+    tryPlay();
+
+    // Smooth fade-in
+    audioFadeInterval = setInterval(() => {
+      if (!stageAudio || currentStage !== stageNum) {
+        clearInterval(audioFadeInterval);
+        audioFadeInterval = null;
+        return;
+      }
+      if (stageAudio.volume < 0.72) {
+        stageAudio.volume = Math.min(0.72, stageAudio.volume + 0.07);
+      } else {
+        clearInterval(audioFadeInterval);
+        audioFadeInterval = null;
+      }
+    }, 65);
+  }
+
+  function revealStageCurtain(stageNum, isRemote = false) {
+    if (stageNum < 1 || stageNum > 7) return;
+    revealedStage = Math.max(revealedStage, stageNum);
+    const hall = allHalls[stageNum - 1];
+    if (hall && !hall.revealed) {
+      hall.revealed = true;
+      hall.curtainGroup.visible = true;
+      hall.pathwayGroup.visible = true;
+    }
+    updateHostToggleUI();
+
+    if (!isRemote && typeof window.broadcastRPC === "function") {
+      window.broadcastRPC({
+        type: "STAGE_CURTAIN_REVEAL",
+        stage: stageNum,
+        timestamp: Date.now(),
+      });
+    }
+  }
+
+  function updateAtmosphereForStage(stageNum) {
+    const isS1 = stageNum <= 1;
+    snowfall.setVisible(isS1);
+    if (isS1) snowfall.setColor(0xffffff);
+    pinkSnowfall.setVisible(stageNum >= 7);
+    stage1Clouds.setVisible(isS1 || stageNum === 2 || stageNum === 3);
+    stage1Doves.setVisible(isS1);
+    stage1Flowers.setVisible(isS1);
+    stage4HeartRain.setVisible(stageNum === 4);
+    stage5HeartSnow.setVisible(stageNum === 5);
+  }
+
+  // ---------- Stage 7 Button DOM ("🎂 Cut the Cake") ----------
+  function ensureCutCakeButtonDOM() {
+    if (typeof document === "undefined") return null;
+    let btn = document.getElementById("btn-cut-cake");
+    if (!btn) {
+      btn = document.createElement("button");
+      btn.id = "btn-cut-cake";
+      btn.type = "button";
+      btn.textContent = "🎂 Cut the Cake";
+      btn.style.cssText = [
+        "position:fixed",
+        "bottom:146px",
+        "left:50%",
+        "transform:translateX(-50%)",
+        "z-index:125",
+        "display:none",
+        "padding:13px 28px",
+        "border-radius:999px",
+        "border:2px solid #ffd6e7",
+        "background:linear-gradient(135deg,#ff4081,#c084fc)",
+        "color:#fff",
+        "font-size:1.05rem",
+        "font-weight:800",
+        "cursor:pointer",
+        "box-shadow:0 8px 28px rgba(255,64,129,0.55)",
+        "letter-spacing:0.4px",
+      ].join(";");
+      document.body.appendChild(btn);
+
+      btn.onclick = (e) => {
+        e.stopPropagation();
+        startCakeCuttingCutscene(false);
+      };
+      ["pointerdown", "mousedown", "touchstart"].forEach((evt) => {
+        btn.addEventListener(evt, (e) => e.stopPropagation(), { passive: true });
+      });
+    }
+    return btn;
+  }
+
+  function syncCutCakeButtonVisibility() {
+    const btn = document.getElementById("btn-cut-cake");
+    if (!btn) return;
+    const show =
+      root.visible &&
+      currentStage === 7 &&
+      cakeArrived &&
+      !cakeCutStarted &&
+      !cakeCutDone &&
+      !stage8Floor.isRevealed();
+    btn.style.display = show ? "inline-flex" : "none";
+  }
+
+  // ---------- Stage 8 Context-Only Couple Dance & Party DJ Panel ----------
+  function selectDanceSong(idx, isRemote = false) {
+    const songs = ANNIVERSARY_MEDIA?.partyDanceSongs || [];
+    if (!songs.length) return;
+    selectedDanceSongIdx = ((idx % songs.length) + songs.length) % songs.length;
+    const track = songs[selectedDanceSongIdx];
+    danceSongPlaying = true;
+    playTrackUrl(track.url, { loop: true });
+    updateDancePanelUI();
+
+    if (!isRemote && typeof window.broadcastRPC === "function") {
+      window.broadcastRPC({
+        type: "DANCE_SONG_SELECT",
+        index: selectedDanceSongIdx,
+        timestamp: Date.now(),
+      });
+    }
+  }
+
+  function startDanceStep(stepId, isRemote = false) {
+    revealStage8(true);
+    if (cakeCutsceneActive) return;
+    const step = danceChoreographer.startStep(stepId);
+    window.setCelebrationPOV?.(false);
+    if (typeof window !== "undefined") {
+      window.__celebrationCutsceneLock = true;
+    }
+    // Start a party song automatically if nothing is playing on Stage 8 yet
+    if (!danceSongPlaying && ANNIVERSARY_MEDIA?.partyDanceSongs?.length) {
+      selectDanceSong(selectedDanceSongIdx, isRemote);
+    }
+    updateDancePanelUI();
+
+    if (!isRemote && typeof window.broadcastRPC === "function") {
+      window.broadcastRPC({
+        type: "DANCE_STEP_START",
+        stepId: step.id,
+        timestamp: Date.now(),
+      });
+    }
+  }
+
+  function ensureDancePanelDOM() {
+    if (typeof document === "undefined") return null;
+    let panel = document.getElementById("dance-stage-panel");
+    if (!panel) {
+      panel = document.createElement("div");
+      panel.id = "dance-stage-panel";
+      panel.style.cssText = [
+        "position:fixed",
+        "bottom:112px",
+        "right:16px",
+        "width:340px",
+        "max-width:calc(100vw - 32px)",
+        "z-index:120",
+        "display:none",
+        "flex-direction:column",
+        "gap:8px",
+        "padding:12px 14px",
+        "border-radius:18px",
+        "background:rgba(32,12,48,0.92)",
+        "backdrop-filter:blur(12px)",
+        "border:1.5px solid #ffb6d9",
+        "box-shadow:0 10px 32px rgba(0,0,0,0.5)",
+        "color:#fff0f7",
+        "font-family:system-ui,-apple-system,sans-serif",
+        "font-size:0.8rem",
+      ].join(";");
+
+      const songs = ANNIVERSARY_MEDIA?.partyDanceSongs || [];
+      const songButtonsHtml = songs
+        .map(
+          (s, i) =>
+            `<button type="button" class="dance-song-btn" data-song-idx="${i}" style="text-align:left;padding:5px 8px;border-radius:10px;border:1px solid rgba(255,182,217,0.35);background:rgba(255,255,255,0.08);color:#ffe4f2;font-size:0.74rem;cursor:pointer;font-weight:600;">🎵 ${s.title}</button>`,
+        )
+        .join("");
+
+      const stepsHtml = DANCE_STEPS.map(
+        (st) =>
+          `<button type="button" class="dance-step-btn" data-step-id="${st.id}" style="text-align:left;padding:5px 7px;border-radius:10px;border:1px solid rgba(216,180,248,0.4);background:rgba(192,132,252,0.16);color:#fff;font-size:0.72rem;cursor:pointer;font-weight:600;">${st.icon} ${st.name.replace(/^\d+\.\s*/, "")}</button>`,
+      ).join("");
+
+      panel.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(255,182,217,0.28);padding-bottom:6px;">
+          <span style="font-weight:800;font-size:0.86rem;color:#ffb6d9;">💃 Couple Dance & Party DJ</span>
+          <span id="dance-active-badge" style="font-size:0.7rem;color:#93c5fd;font-weight:700;">On Dance Floor</span>
+        </div>
+        <div id="dance-active-step-bar" style="display:none;align-items:center;justify-content:space-between;gap:8px;background:rgba(255,64,129,0.22);border:1px solid #ff80ab;border-radius:12px;padding:6px 10px;">
+          <span id="dance-active-step-label" style="font-weight:700;font-size:0.76rem;color:#ffe4f2;">Dancing...</span>
+          <button id="btn-stop-dance-step" type="button" style="background:#ef4444;color:#fff;border:none;border-radius:8px;padding:3px 9px;font-size:0.72rem;font-weight:700;cursor:pointer;">⏹ Stop</button>
+        </div>
+        <div id="dance-panel-controls" style="display:flex;flex-direction:column;gap:8px;">
+          <div>
+            <div style="font-weight:700;font-size:0.74rem;color:#f3d6ff;margin-bottom:4px;">🎧 Party Song Selector (<span id="dance-current-song-title">${songs[0]?.title || "Party Mix"}</span>)</div>
+            <div style="display:grid;grid-template-columns:1fr;gap:4px;max-height:112px;overflow-y:auto;">${songButtonsHtml}</div>
+          </div>
+          <div>
+            <div style="font-weight:700;font-size:0.74rem;color:#ffb6d9;margin-bottom:4px;">✨ 10 Couple Dance Cutscenes</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;max-height:145px;overflow-y:auto;">${stepsHtml}</div>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(panel);
+
+      panel.querySelectorAll(".dance-song-btn").forEach((b) => {
+        b.onclick = (e) => {
+          e.stopPropagation();
+          const idx = Number(b.dataset.songIdx || 0);
+          selectDanceSong(idx, false);
+        };
+      });
+      panel.querySelectorAll(".dance-step-btn").forEach((b) => {
+        b.onclick = (e) => {
+          e.stopPropagation();
+          startDanceStep(b.dataset.stepId, false);
+        };
+      });
+      const stopBtn = panel.querySelector("#btn-stop-dance-step");
+      if (stopBtn) {
+        stopBtn.onclick = (e) => {
+          e.stopPropagation();
+          danceChoreographer.stop();
+          const { boy, girl } = getCoupleAvatars();
+          if (boy) boy.group.position.y = 0;
+          if (girl) girl.group.position.y = 0;
+          if (typeof window !== "undefined") {
+            window.__celebrationCutsceneLock = false;
+            window.__celebrationCameraOverride = null;
+          }
+          updateDancePanelUI();
+        };
+      }
+      ["pointerdown", "mousedown", "touchstart"].forEach((evt) => {
+        panel.addEventListener(evt, (e) => e.stopPropagation(), { passive: true });
+      });
+    }
+    return panel;
+  }
+
+  function updateDancePanelUI() {
+    const panel = ensureDancePanelDOM();
+    if (!panel) return;
+    const onFloor =
+      root.visible &&
+      stage8Floor.isRevealed() &&
+      stage8Floor.isOnDanceStage(playerPosRef) &&
+      !cakeCutsceneActive;
+    panel.style.display = onFloor ? "flex" : "none";
+    if (!onFloor) return;
+
+    const songs = ANNIVERSARY_MEDIA?.partyDanceSongs || [];
+    const curTitle = document.getElementById("dance-current-song-title");
+    if (curTitle && songs[selectedDanceSongIdx]) {
+      curTitle.textContent = songs[selectedDanceSongIdx].title;
+    }
+    panel.querySelectorAll(".dance-song-btn").forEach((b) => {
+      const idx = Number(b.dataset.songIdx);
+      const active = idx === selectedDanceSongIdx && danceSongPlaying;
+      b.style.background = active
+        ? "linear-gradient(135deg,#ff4081,#9333ea)"
+        : "rgba(255,255,255,0.08)";
+      b.style.borderColor = active ? "#ffd700" : "rgba(255,182,217,0.35)";
+    });
+
+    const activeStep = danceChoreographer.getActiveStep();
+    const stepBar = document.getElementById("dance-active-step-bar");
+    const stepLabel = document.getElementById("dance-active-step-label");
+    const controls = document.getElementById("dance-panel-controls");
+    if (stepBar && stepLabel && controls) {
+      if (activeStep) {
+        stepBar.style.display = "flex";
+        stepLabel.textContent = `${activeStep.icon} ${activeStep.name}`;
+        controls.style.display = "none";
+      } else {
+        stepBar.style.display = "none";
+        controls.style.display = "flex";
+      }
+    }
+  }
+
+  function unlockCakeAndSashesImmediately() {
+    stopCrackerLoop();
+    soulmatesUnlocked = true;
+    ensureBothSoulmatesSashes();
+    grandCake.group.visible = true;
+    grandCake.group.position.set(0, 0.05, -159.5);
+    cakeGliding = false;
+    cakeArrived = true;
+    skySlideshow.start();
+    syncCutCakeButtonVisibility();
+  }
+
+  function revealStage8(isRemote = false) {
+    if (stage8Floor.isRevealed()) return;
+    currentStage = Math.max(currentStage, 8);
+    stage8Floor.reveal();
+    pinkSnowfall.setVisible(true);
+    syncCutCakeButtonVisibility();
+    updateDancePanelUI();
+    updateHostToggleUI();
+
+    if (!isRemote && typeof window.broadcastRPC === "function") {
+      window.broadcastRPC({
+        type: "STAGE8_REVEAL",
+        timestamp: Date.now(),
+      });
+    }
+  }
+
+  function startCakeCuttingCutscene(isRemote = false) {
+    if (cakeCutStarted || cakeCutsceneActive) return;
+    cakeCutStarted = true;
+    cakeCutsceneActive = true;
+    cakeCutsceneElapsed = 0;
+
+    // Immediately hide the "Cut the Cake" button
+    const cutBtn = ensureCutCakeButtonDOM();
+    if (cutBtn) cutBtn.style.display = "none";
+
+    // Sync via WebRTC immediately
+    if (!isRemote && typeof window.broadcastRPC === "function") {
+      window.broadcastRPC({
+        type: "CAKE_CUT_START",
+        timestamp: Date.now(),
+      });
+    }
+
+    // Ensure cake, sashes, and slideshow are in place
+    unlockCakeAndSashesImmediately();
+    if (cutBtn) cutBtn.style.display = "none";
+
+    // Play cakeCuttingSong
+    if (ANNIVERSARY_MEDIA?.cakeCuttingSong) {
+      playTrackUrl(ANNIVERSARY_MEDIA.cakeCuttingSong, { loop: false });
+    }
+
+    // Switch to 3rd-Person Cinematic Mode & Lock WASD
+    window.setCelebrationPOV?.(false);
+    if (typeof window !== "undefined") {
+      window.__celebrationCutsceneLock = true;
+    }
+
+    if (!silverKnife) {
+      silverKnife = createSilverCakeKnife();
+      silverKnife.userData.dynamic = true;
+      root.add(silverKnife);
+    }
+    silverKnife.visible = true;
+  }
+
+  function enterStage(stageNum, isRemote = false) {
+    if (stageNum < 1 || stageNum > 7) return;
+    const hall = allHalls[stageNum - 1];
+    if (!hall) return;
+
+    // Ensure revealed & open curtain
+    revealStageCurtain(stageNum, true);
+    hall.entered = true;
+    hall.curtainGroup.visible = false; // Disappears once passed through
+
+    if (currentStage === stageNum) return;
+    currentStage = stageNum;
+
+    if (stageNum <= 6) {
+      // 1. Stop previous song & fade in new stage's DJ track
+      playStageAudio(stageNum);
+
+      // 2. Side 3D Sash/Ribbon Confetti Blasts
+      launchSashRibbonBlast(
+        root,
+        {
+          leftOrigin: { x: -9.5, y: 2.2, z: hall.curtainZ - 3.5 },
+          rightOrigin: { x: 9.5, y: 2.2, z: hall.curtainZ - 3.5 },
+          colors: hall.cfg.sashColors,
+          sparkle: hall.cfg.sparkle,
+        },
+        activeEffects,
+      );
+
+      // 3. Stage-specific atmosphere
+      updateAtmosphereForStage(stageNum);
+
+      // 4. Endless Sky Cracker Show above this hall
+      stopCrackerLoop();
+      const skyPos = { x: 0, y: 13.5, z: hall.hallCenterZ - 26 };
+      launchStageSkyCracker(root, hall.cfg, skyPos, activeEffects);
+      crackerLoopTimer = setInterval(() => {
+        if (currentStage === stageNum && root.visible) {
+          launchStageSkyCracker(root, hall.cfg, skyPos, activeEffects);
+        }
+      }, 3400);
+    } else if (stageNum === 7) {
+      // Stage 7 Grand Anniversary Finale!
+      // 1. Stop Stage 6 song
+      stopStageAudio();
+
+      // 2. Blue + Baby Pink + Red sash blasts
+      launchSashRibbonBlast(
+        root,
+        {
+          leftOrigin: { x: -9.5, y: 2.2, z: hall.curtainZ - 3.5 },
+          rightOrigin: { x: 9.5, y: 2.2, z: hall.curtainZ - 3.5 },
+          colors: hall.cfg.sashColors,
+          sparkle: true,
+        },
+        activeEffects,
+      );
+
+      // 3. Continuous Baby Pink Crystalline Snowfall (#ffb6d9)
+      updateAtmosphereForStage(7);
+
+      // 4. Grand Colorful Sky Cracker Show ("happy 2nd anniversary to myh better half one and only one Trapti !")
+      stopCrackerLoop();
+      const finaleSkyPos = { x: 0, y: 15.5, z: -178 };
+      launchStage7FinaleCracker(root, finaleSkyPos, activeEffects);
+      crackerLoopTimer = setInterval(() => {
+        if (currentStage === 7 && root.visible && !soulmatesUnlocked) {
+          launchStage7FinaleCracker(root, finaleSkyPos, activeEffects);
+        }
+      }, 2600);
+
+      // 5. After ~7 seconds showcase: auto-stop crackers, equip Soulmates sashes, glide in Anniversary Cake -> Slideshow + Cut Button!
+      clearStage7Timer();
+      stage7FinaleTimer = setTimeout(() => {
+        if (!root.visible || soulmatesUnlocked) return;
+        stopCrackerLoop();
+        soulmatesUnlocked = true;
+        ensureBothSoulmatesSashes();
+
+        // Start gliding the Grand Anniversary Cake down the illuminated aisle
+        grandCake.group.visible = true;
+        grandCake.group.position.set(0, 0.05, -182);
+        cakeGliding = true;
+        cakeGlideElapsed = 0;
+      }, 7000);
+    }
+
+    updateHostToggleUI();
+    syncCutCakeButtonVisibility();
+
+    if (!isRemote && typeof window.broadcastRPC === "function") {
+      window.broadcastRPC({
+        type: "STAGE_ENTER",
+        stage: stageNum,
+        initiatorRole: window.playerRole || "boy",
+        timestamp: Date.now(),
+      });
+    }
+  }
+
+  // Host-only "Next Stage ⏭" rapid test button inside collapsible corner toggle
+  function nextStageTest() {
+    if (currentStage < 7) {
+      const targetStage = currentStage + 1;
+      if (currentStage >= 1) {
+        revealStageCurtain(targetStage, false);
+      }
+      const hall = allHalls[targetStage - 1];
+      if (hall && typeof window.teleportInCelebration === "function") {
+        window.teleportInCelebration(0, hall.curtainZ - 3.0);
+      }
+      enterStage(targetStage, false);
+    } else if (!stage8Floor.isRevealed()) {
+      unlockCakeAndSashesImmediately();
+      revealStage8(false);
+      if (typeof window.teleportInCelebration === "function") {
+        window.teleportInCelebration(0, -184);
+      }
+    }
+    updateHostToggleUI();
+  }
+
+  function updateHostToggleUI() {
+    const label = document.getElementById("host-stage-status");
+    const nextBtn = document.getElementById("btn-next-stage-test");
+    if (label) {
+      if (stage8Floor.isRevealed()) {
+        label.textContent = "Stage 8 • Couple Dance Floor";
+      } else if (currentStage === 0) {
+        label.textContent = "Ready: Stage 1";
+      } else {
+        label.textContent = `Stage ${currentStage} / 7 • ${allHalls[currentStage - 1]?.cfg.title || ""}`;
+      }
+    }
+    if (nextBtn) {
+      const done = stage8Floor.isRevealed();
+      nextBtn.disabled = done;
+      nextBtn.textContent = done ? "Stage 8 Active ✓" : "Next Stage ⏭";
+    }
+  }
+
+  function ensureHostStageToggleDOM() {
+    if (typeof document === "undefined") return;
+    ensureCutCakeButtonDOM();
+    ensureDancePanelDOM();
+    let wrap = document.getElementById("host-stage-debug");
+    if (!wrap) {
+      wrap = document.createElement("div");
+      wrap.id = "host-stage-debug";
+      wrap.style.cssText =
+        "position:fixed;bottom:116px;left:16px;z-index:115;display:none;flex-direction:column;align-items:flex-start;gap:6px;font-family:system-ui,-apple-system,sans-serif;";
+      wrap.innerHTML = `
+        <div id="host-stage-panel" style="display:none;background:rgba(32,12,44,0.92);backdrop-filter:blur(10px);border:1.5px solid #ffb6d9;border-radius:14px;padding:8px 10px;box-shadow:0 6px 20px rgba(0,0,0,0.45);color:#ffe4f0;font-size:0.78rem;gap:8px;align-items:center;">
+          <span id="host-stage-status" style="font-weight:700;">Ready: Stage 1</span>
+          <button id="btn-next-stage-test" type="button" style="background:linear-gradient(135deg,#ff4081,#c084fc);color:#fff;border:none;border-radius:12px;padding:5px 10px;font-weight:700;font-size:0.76rem;cursor:pointer;">Next Stage ⏭</button>
+        </div>
+        <button id="host-stage-toggle" type="button" title="Host Stage Controls" style="background:rgba(44,16,56,0.88);border:1.5px solid rgba(255,182,217,0.7);color:#ffb6d9;border-radius:999px;padding:5px 11px;font-size:0.75rem;font-weight:700;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,0.35);">🎛️ Stages</button>
+      `;
+      document.body.appendChild(wrap);
+
+      const toggleBtn = document.getElementById("host-stage-toggle");
+      const panel = document.getElementById("host-stage-panel");
+      const nextBtn = document.getElementById("btn-next-stage-test");
+
+      toggleBtn.onclick = (e) => {
+        e.stopPropagation();
+        panel.style.display = panel.style.display === "flex" ? "none" : "flex";
+      };
+      nextBtn.onclick = (e) => {
+        e.stopPropagation();
+        nextStageTest();
+      };
+      ["pointerdown", "mousedown", "touchstart"].forEach((evt) => {
+        wrap.addEventListener(evt, (e) => e.stopPropagation(), { passive: true });
+      });
+    }
+    const isHost = window.playerRole !== "girl";
+    wrap.style.display = isHost && root.visible ? "flex" : "none";
+    updateHostToggleUI();
+    syncCutCakeButtonVisibility();
+    updateDancePanelUI();
+  }
+
+  function cleanup() {
+    stopStageAudio();
+    stopCrackerLoop();
+    clearStage7Timer();
+    danceChoreographer.stop();
+    cakeCutsceneActive = false;
+    if (typeof window !== "undefined") {
+      window.__celebrationCutsceneLock = false;
+      window.__celebrationCameraOverride = null;
+    }
+    if (silverKnife) silverKnife.visible = false;
+    activeEffects.forEach((fx) => fx.dispose?.());
+    activeEffects = [];
+    const wrap = document.getElementById("host-stage-debug");
+    if (wrap) wrap.style.display = "none";
+    const cutBtn = document.getElementById("btn-cut-cake");
+    if (cutBtn) cutBtn.style.display = "none";
+    const dancePanel = document.getElementById("dance-stage-panel");
+    if (dancePanel) dancePanel.style.display = "none";
+  }
+
+  const stageEngine = {
+    getState: () => ({
+      currentStage,
+      revealedStage,
+      soulmatesUnlocked,
+      cakeArrived,
+      cakeCutStarted,
+      cakeCutDone,
+      stage8Revealed: stage8Floor.isRevealed(),
+      activeDanceStep: danceChoreographer.getActiveStep()?.id || null,
+      selectedDanceSongIdx,
+      slideshowIndex: skySlideshow.getCurrentIndex(),
+      slideshowMode: skySlideshow.getTransitionMode(),
+      slideshowTransitionsSeen: skySlideshow.getUsedTransitions(),
+    }),
+    isStageTargetReady: (stageNum) => {
+      const h = allHalls[stageNum - 1];
+      return !!h && h.revealed && !h.entered && stageNum > currentStage;
+    },
+    enterStage,
+    revealStageCurtain,
+    nextStageTest,
+    startCakeCuttingCutscene,
+    revealStage8,
+    selectDanceSong,
+    startDanceStep,
+    nextSlideshowPhoto: () => skySlideshow.nextSlide(),
+    getAudioElement: () => stageAudio,
+    getHalls: () =>
+      allHalls.map((h) => ({
+        stage: h.stage,
+        curtainZ: h.curtainZ,
+        hallCenterZ: h.hallCenterZ,
+        revealed: h.revealed,
+        entered: h.entered,
+      })),
+    cleanup,
+    ensureHostStageToggleDOM,
+  };
+
+  builder.stageEngine = stageEngine;
+  if (typeof window !== "undefined") {
+    window.__anniversaryStageEngine = stageEngine;
+  }
+
+  const origSetPlayer = builder.setPlayer;
+  builder.setPlayer = (p) => {
+    origSetPlayer(p);
+    playerPosRef = p;
+  };
+
+  const baseUpdate = builder.update;
+  let lastT = null;
+  builder.update = (state, elapsed) => {
+    baseUpdate(state, elapsed);
+    const dt = lastT === null ? 0.016 : Math.min(0.05, Math.max(0, elapsed - lastT));
+    lastT = elapsed;
+
+    // Update ambient particle systems & Finale / Dance props
+    snowfall.update(dt, elapsed);
+    pinkSnowfall.update(dt, elapsed);
+    stage1Clouds.update(dt, elapsed);
+    stage1Doves.update(dt, elapsed);
+    stage1Flowers.update(dt, elapsed);
+    stage4HeartRain.update(dt, elapsed);
+    stage5HeartSnow.update(dt, elapsed);
+    grandCake.update(elapsed);
+    skySlideshow.update(dt, elapsed);
+    stage8Floor.update(dt, elapsed);
+
+    if (soulmatesUnlocked) {
+      ensureBothSoulmatesSashes();
+    }
+
+    // Smoothly glide Stage 7 Cake down the illuminated aisle (-182 -> -159.5)
+    if (cakeGliding) {
+      cakeGlideElapsed += dt;
+      const p = Math.min(1, cakeGlideElapsed / 2.6);
+      const ease = 1 - Math.pow(1 - p, 3);
+      grandCake.group.position.set(0, 0.05, -182 + 22.5 * ease);
+      if (p >= 1) {
+        grandCake.group.position.set(0, 0.05, -159.5);
+        cakeGliding = false;
+        cakeArrived = true;
+        skySlideshow.start();
+        syncCutCakeButtonVisibility();
+      }
+    }
+
+    // 12-Second 3rd-Person Cinematic Cake-Cutting Cutscene
+    if (cakeCutsceneActive) {
+      cakeCutsceneElapsed += dt;
+      const p = Math.min(1, cakeCutsceneElapsed / 12.0);
+      const { boy, girl } = getCoupleAvatars();
+      if (boy && girl) {
+        [boy, girl].forEach((av) => {
+          av.pose.rotation.set(0, 0, 0);
+          av.arms?.[0]?.rotation.set(0, 0, 0);
+          av.arms?.[1]?.rotation.set(0, 0, 0);
+          av.legs?.[0]?.rotation.set(0, 0, 0);
+          av.legs?.[1]?.rotation.set(0, 0, 0);
+        });
+
+        if (cakeCutsceneElapsed < 2.5) {
+          // Approach cake together
+          const ap = cakeCutsceneElapsed / 2.5;
+          const zWalk = -155.2 - ap * 2.6; // -> -157.8
+          boy.group.position.set(-0.72, 0.05, zWalk);
+          girl.group.position.set(0.72, 0.05, zWalk);
+          boy.group.rotation.y = Math.PI;
+          girl.group.rotation.y = Math.PI;
+          const w = Math.sin(cakeCutsceneElapsed * 9) * 0.4;
+          boy.legs?.[0]?.rotation.set(w, 0, 0);
+          boy.legs?.[1]?.rotation.set(-w, 0, 0);
+          girl.legs?.[0]?.rotation.set(-w, 0, 0);
+          girl.legs?.[1]?.rotation.set(w, 0, 0);
+          if (silverKnife) {
+            silverKnife.position.set(0, 2.2, -158.3);
+            silverKnife.rotation.set(-0.3, Math.PI, 0);
+          }
+        } else if (cakeCutsceneElapsed < 6.5) {
+          // Hold silver cake knife together & slice gently into the cake
+          const sp = (cakeCutsceneElapsed - 2.5) / 4.0;
+          const slice = Math.sin(sp * Math.PI * 2) * 0.18 + 0.18;
+          boy.group.position.set(-0.62, 0.05, -157.85);
+          girl.group.position.set(0.62, 0.05, -157.85);
+          boy.group.rotation.y = Math.PI - 0.35;
+          girl.group.rotation.y = Math.PI + 0.35;
+          boy.pose.rotation.x = 0.14;
+          girl.pose.rotation.x = 0.14;
+          boy.arms?.[1]?.rotation.set(1.05, -0.35, -0.2);
+          girl.arms?.[0]?.rotation.set(1.05, 0.35, 0.2);
+          if (silverKnife) {
+            silverKnife.position.set(0, 3.12 - slice * 0.45, -159.35);
+            silverKnife.rotation.set(-0.35 - slice * 0.25, Math.PI, 0);
+          }
+          if (Math.random() < dt * 3.5) {
+            window.spawnCoupleHeartParticles?.(0, 3.1, -159.4, "sparkle");
+          }
+        } else if (cakeCutsceneElapsed < 10.0) {
+          // Turn toward each other & gently feed a bite
+          const fp = (cakeCutsceneElapsed - 6.5) / 3.5;
+          if (silverKnife) silverKnife.visible = false;
+          boy.group.position.set(-0.48, 0.05, -157.85);
+          girl.group.position.set(0.48, 0.05, -157.85);
+          boy.group.rotation.y = Math.PI / 2;
+          girl.group.rotation.y = -Math.PI / 2;
+          const feedWave = Math.sin(fp * Math.PI * 2);
+          boy.pose.rotation.x = 0.1;
+          girl.pose.rotation.x = 0.1;
+          boy.arms?.[1]?.rotation.set(1.25 + feedWave * 0.25, 0.2, -0.15);
+          girl.arms?.[0]?.rotation.set(1.25 - feedWave * 0.25, -0.2, 0.15);
+          if (Math.random() < dt * 4.5) {
+            window.spawnCoupleHeartParticles?.(0, 1.85, -157.85, "heart");
+          }
+        } else {
+          // Celebrate amidst floating hearts & baby-pink snow
+          boy.group.position.set(-0.62, 0.05 + Math.abs(Math.sin(p * 18)) * 0.14, -157.85);
+          girl.group.position.set(0.62, 0.05 + Math.abs(Math.sin(p * 18)) * 0.14, -157.85);
+          boy.group.rotation.y = 0.2;
+          girl.group.rotation.y = -0.2;
+          boy.arms?.forEach((a, i) => a.rotation.set(2.35, 0, i === 0 ? -0.35 : 0.35));
+          girl.arms?.forEach((a, i) => a.rotation.set(2.35, 0, i === 0 ? -0.35 : 0.35));
+          if (Math.random() < dt * 6) {
+            window.spawnCoupleHeartParticles?.(0, 2.0, -157.85, "heart");
+          }
+        }
+
+        // Smooth orbiting 3rd-person cinematic camera framing couple, cake & slideshow
+        const camAng = cakeCutsceneElapsed * 0.22;
+        window.__celebrationCameraOverride = {
+          pos: [Math.sin(camAng) * 5.8, 3.2, -154.0 + Math.cos(camAng) * 2.2],
+          lookAt: [0, 2.2, -160.2],
+        };
+      }
+
+      if (cakeCutsceneElapsed >= 12.0) {
+        cakeCutsceneActive = false;
+        cakeCutDone = true;
+        if (silverKnife) silverKnife.visible = false;
+        if (boy && girl) {
+          [boy, girl].forEach((av) => {
+            av.pose.rotation.set(0, 0, 0);
+            av.arms?.forEach((a) => a.rotation.set(0, 0, 0));
+            av.legs?.forEach((l) => l.rotation.set(0, 0, 0));
+            av.group.position.y = 0;
+          });
+        }
+        if (typeof window !== "undefined") {
+          window.__celebrationCutsceneLock = false;
+          window.__celebrationCameraOverride = null;
+        }
+        revealStage8(false);
+      }
+    } else if (danceChoreographer.isActive()) {
+      danceChoreographer.update(dt);
+    }
+
+    // Update sky crackers & sash blasts
+    activeEffects = activeEffects.filter((fx) => fx.update(dt));
+
+    // Animate curtain roll-down reveal & DJ booth equalizer bars (Stages 1..7)
+    for (const h of allHalls) {
+      if (h.revealed && h.revealProgress < 1) {
+        h.revealProgress = Math.min(1, h.revealProgress + dt * 1.4);
+        h.curtainGroup.scale.y = Math.max(0.02, h.revealProgress);
+      }
+      const isPlayingHere = currentStage === h.stage;
+      h.djBooth.eqBars.forEach((bar, bIdx) => {
+        if (isPlayingHere) {
+          const level =
+            0.35 + Math.abs(Math.sin(elapsed * (6 + bIdx * 1.3) + bIdx)) * 1.15;
+          bar.scale.y = level;
+          bar.position.y = 0.45 + level * 0.4;
+        } else {
+          bar.scale.y = 0.25;
+          bar.position.y = 0.55;
+        }
+      });
+    }
+
+    // Automatic pass-through detection when walking straight through a revealed curtain
+    if (playerPosRef && root.visible && !cakeCutsceneActive && !danceChoreographer.isActive()) {
+      for (const h of allHalls) {
+        if (
+          h.revealed &&
+          !h.entered &&
+          h.stage > currentStage &&
+          Math.abs(playerPosRef.x) < 4.5 &&
+          playerPosRef.z <= h.curtainZ + 0.35 &&
+          playerPosRef.z >= h.curtainZ - 6.0
+        ) {
+          enterStage(h.stage, false);
+        }
+      }
+    }
+
+    for (const b of balloons) {
+      b.position.y =
+        b.userData.baseY + Math.sin(elapsed * 1.4 + b.userData.phase) * 0.22;
+      b.rotation.y = Math.sin(elapsed * 0.7 + b.userData.phase) * 0.18;
+    }
+
+    fairyBulbs.forEach((bulb, idx) => {
+      const s = 0.88 + Math.sin(elapsed * 2.6 + idx * 0.7) * 0.16;
+      bulb.scale.setScalar(s);
+    });
+
+    // Context-only visibility sync for HUD widgets
+    const hostWrap = document.getElementById("host-stage-debug");
+    if (hostWrap) {
+      const shouldShow = window.playerRole !== "girl" && root.visible;
+      hostWrap.style.display = shouldShow ? "flex" : "none";
+    }
+    syncCutCakeButtonVisibility();
+    updateDancePanelUI();
+  };
+
+  batchStatic(builder);
+  return builder;
+}

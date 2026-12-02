@@ -3,23 +3,23 @@ import { a as s, C as l } from "./festival-config-DMHGmm_6.js";
 const u = {
     couple: {
       icon: "💑",
-      title: "Romantic Couple Entry",
-      text: "iglu~uglu house se shuru. Kapde, patakhe, aur romantic couple bedroom—sab free.",
+      title: "2nd Month Anniversary • Iglu & Uglu",
+      text: "iglu~uglu house se shuru. Cozy couple bedroom, outfits aur grand celebration pawrtyy!",
     },
     story: {
-      icon: "🪔",
+      icon: "💖",
       title: "Couple Mode",
       text: "iglu~uglu house mein direct entry.",
     },
     explore: {
-      icon: "🎆",
-      title: "Diwali Night · Explore",
-      text: "Seedha roshan Diwali bazaar mein.",
+      icon: "🎂",
+      title: "2nd Month Anniversary • Explore",
+      text: "iglu~uglu house se Celebration Pawrtyy tak saath ghoomo.",
     },
     multiplayer: {
       icon: "👥",
       title: "Multiplayer Couple Room",
-      text: "Diwali ki raat partner ke saath.",
+      text: "2nd Month Anniversary partner ke saath.",
     },
   },
   c = (e) => !0,
@@ -27,11 +27,12 @@ const u = {
   d = (e, a) => (a === "story" ? e : `${e}-${a}`);
 function m(e, a) {
   if (!a || !Object.hasOwn(u, a)) a = "couple";
+  const role = typeof localStorage !== "undefined" ? localStorage.getItem("couple_player_role") : "boy";
   Object.assign(e, {
     mode: a,
     zone: "home",
-    position: { x: 0, z: 12 },
-    yaw: Math.PI,
+    position: { x: role === "girl" ? 0.65 : -0.65, z: 12 },
+    yaw: 0,
     night: !0,
     started: !0,
     cleaned: [],
@@ -40,7 +41,7 @@ function m(e, a) {
     lights: !0,
     knots: [!0, !0, !0, !0],
     rewarded: !0,
-    decorations: ["diyas", "lights", "rangoli"],
+    decorations: ["lights"],
     crackerLesson: { started: !0, done: !0, uid: null },
   });
   for (const r of Object.keys(s)) e.inventory[r] = 12;

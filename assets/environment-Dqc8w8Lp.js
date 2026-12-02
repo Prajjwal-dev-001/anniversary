@@ -26,28 +26,25 @@ function u(t) {
 }
 function h(t, { width: e = 44, length: o = 70 } = {}) {
   const a = new n();
-  (t.root.add(a), (t = i(a)), t.box(0, -0.48, -6, 180, 0.2, 180, 11709835));
-  const s = [13148294, 9677472, 13417877, 11051172, 13675649];
+  (t.root.add(a), (t = i(a)), t.box(0, -0.48, -6, 180, 0.2, 180, 0x3b254f));
+  const s = [0xf7d6e6, 0xe8d7ff, 0xffdfec, 0xf2c6da, 0xd8b4f8];
   for (const c of [-e, e])
     for (let r = -o; r <= o; r += 9)
       (t.houseFront(
         c,
         r,
         s[((Math.abs(r) + Math.abs(c)) % 5) | 0],
-        "SHARMA COLONY",
+        "2ND MONTH",
       ),
-        t.box(c, -0.06, r, 9, 0.12, 9, 13285788));
+        t.box(c, -0.06, r, 9, 0.12, 9, 0xd8b4f8));
   for (const c of [-o, o])
     for (let r = -e + 8; r < e; r += 8)
-      t.houseFront(r, c, s[((Math.abs(r) * 3) % 5) | 0], "HAPPY DIWALI");
+      t.houseFront(r, c, s[((Math.abs(r) * 3) % 5) | 0], "IGLU ❤️ UGLU");
   u(t);
 }
 function x(t, e, o) {
   for (const a of [-2.8, -1.4, 0, 1.4, 2.8])
-    for (let s = 0.7; s < 3.7; s += 0.6) t.light(e + a, s, o + 2.85, 16761961);
-  for (let a = 0; a < 8; a++)
-    (t.cylinder(e - 2.8 + a * 0.8, 0.19, o + 3.5, 0.15, 0.1, 0.12, 11826506),
-      t.light(e - 2.8 + a * 0.8, 0.33, o + 3.5));
-  t.rug(e, o + 3.8, 1.7, 1, 4361865);
+    for (let s = 0.7; s < 3.7; s += 0.6) t.light(e + a, s, o + 2.85, 0xffb6d9);
+  t.rug(e, o + 3.8, 1.7, 1, 0xd8b4f8);
 }
 export { u as b, x as f, h as s };

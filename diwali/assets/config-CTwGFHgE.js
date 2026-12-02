@@ -170,65 +170,27 @@ const m = '<p class="creator-credit">Created by uglubuglu ❤️💖</p>',
     stalls: l,
     missions: [
       [
-        "iglu~uglu house · Romantic Diwali",
-        "Apne partner ke sath iglu~uglu house ghoomo, bedroom mein time spend karo, aur Diwali mela explore karo!",
+        "2nd Month Anniversary • Iglu & Uglu",
+        "Enjoy cozy moments in iglu~uglu house, then step out the front gate to join the Celebration Pawrtyy!",
       ],
     ],
-    aartis: {
-      ganesh: {
-        id: "Yuex2EnsGiY",
-        title: "Ganesh aarti",
-        start: 0,
-        fallback: {
-          id: "IJKafzL8kLQ",
-          title: "Ganesh aarti · Rajshri Soul",
-          start: 0,
-        },
-      },
-      lakshmi: {
-        id: "SyqgAt-T0iQ",
-        title: "Lakshmi aarti",
-        start: 0,
-        fallback: {
-          id: "E_fiT84vk9s",
-          title: "Lakshmi aarti · Shemaroo Bhakti",
-          start: 0,
-          fallback: {
-            id: "oec7CXRAfeE",
-            title: "Lakshmi aarti · Shemaroo alternate",
-            start: 0,
-          },
-        },
-      },
-    },
-    music: [
-      { id: "b5WF7yZcc1w", title: "1. Ghar More Pardesiya", start: 0 },
-      { id: "P8PWN1OmZOA", title: "2. Aaj Phir Tum Pe Pyar Aaya Hai", start: 0 },
-      { id: "BddP6PYo2gs", title: "3. Mohabbat Barsa Dena Tu - Sawan Aaya Hai", start: 0 },
-      { id: "dsWWU5eBwQ8", title: "4. Sanam Re", start: 0 },
-      { id: "H5tJ1zB4n2E", title: "5. Kangna Tera Ni", start: 0 },
-    ],
+    aartis: {},
+    music: [],
   },
   k = {
     home: {
       name: "iglu~uglu house",
-      subtitle: "Sharma ji ki colony",
+      subtitle: "2nd Month Anniversary • Cozy Home",
       spawn: { x: 0, z: 12 },
       bounds: { minX: -10.6, maxX: 10.6, minZ: -9.5, maxZ: 13.5 },
-      arrivals: { neighborhood: { x: 0, z: 12 }, market: { x: 0, z: 12 } },
+      arrivals: { celebration: { x: 0, z: 12 }, neighborhood: { x: 0, z: 12 }, market: { x: 0, z: 12 } },
     },
-    neighborhood: {
-      name: "Sharma Colony",
-      subtitle: "Ghar, gali aur apne log",
-      spawn: { x: 0, z: 13 },
-      bounds: { minX: -16.5, maxX: 16.5, minZ: -18.5, maxZ: 18.5 },
-      arrivals: { home: { x: 0, z: 12 }, market: { x: 0, z: -15 } },
-    },
-    market: {
-      name: "Diwali Bazaar",
-      subtitle: "Diwali mela · Bazaar, mithai aur jhoole",
-      spawn: { x: 0, z: 23 },
-      bounds: { minX: -26, maxX: 26, minZ: -59, maxZ: 27 },
+    celebration: {
+      name: "Celebration Pawrtyy",
+      subtitle: "Grand Open-Sky 2nd Month Anniversary Venue",
+      spawn: { x: 0, z: 24 },
+      bounds: { minX: -28, maxX: 28, minZ: -208, maxZ: 34 },
+      arrivals: { home: { x: 0, z: 24 } },
     },
   };
 for (const [a, e] of Object.entries(t))
@@ -278,15 +240,15 @@ Object.assign(i.products, {
     max: 8,
   },
   kurta: {
-    name: "Diwali wala teal kurta",
+    name: "Teal celebration kurta",
     price: 0,
-    description: "Diwali par bag se nikaalkar pehno.",
+    description: "Bag se nikaalkar pehno.",
     stall: 7,
     max: 1,
   },
 });
 i.products.rangoli.description =
-  "Shuru ke rang: gulabi, haldi aur safed. Yahan aur shades lo.";
+  "Shuru ke rang: gulabi, haldi aur safed.";
 i.effectPrices = { laddoo: 0, sky: 0, name: 0, ravan: 0 };
 for (const [a, e] of Object.entries(r))
   a !== "everyday" &&
@@ -294,9 +256,9 @@ for (const [a, e] of Object.entries(r))
       name: e.name,
       price: 0,
       description:
-        "Free romantic Diwali look. Bag ya Almirah se jab chahe badlo.",
+        "Free romantic Anniversary look. Bag ya Almirah se jab chahe badlo.",
       stall: 7,
       max: 1,
     });
-i.friendMusic = { ...i.music[0], title: "Doston wali rangoli" };
+i.friendMusic = { title: "2nd Month Anniversary" };
 export { m as C, o as D, d as F, k as M, r as O, i as a, h as b, n as v };

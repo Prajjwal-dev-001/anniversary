@@ -149,7 +149,6 @@ server.on('upgrade', (req, socket, head) => {
 });
 
 server.listen(PORT, () => {
-  console.log(`Diwali Mela server running at http://localhost:${PORT}`);
+  console.log(`2nd Month Anniversary server running at http://localhost:${PORT}`);
   console.log(`Explore mode: http://localhost:${PORT}/?play=explore`);
-  console.log(`Diwali path: http://localhost:${PORT}/diwali/?play=explore`);
 });

@@ -6,13 +6,9 @@
       name="viewport"
       content="width=device-width, initial-scale=1, viewport-fit=cover"
     />
-    <meta name="theme-color" content="#242c28" />
-    <title>iglu~uglu house · Romantic Couple Diwali</title>
-    <link
-      rel="icon"
-      type="image/webp"
-      href="/diwali/art/diwali-mela-logo.webp"
-    />
+    <meta name="theme-color" content="#2d1438" />
+    <title>2nd Month Anniversary · Iglu &amp; Uglu</title>
+    <link rel="icon" href="/favicon.ico" />
     <!-- Capture-Phase Window Guard: Protects text inputs from Three.js WASD hijacking -->
     <script>
       ["keydown", "keyup", "keypress"].forEach(function (evtType) {
@@ -45,27 +41,27 @@
     <script
       type="module"
       crossorigin
-      src="/diwali/assets/index-DLvhSTnY.js"
+      src="/assets/index-DLvhSTnY.js"
     ></script>
     <link
       rel="modulepreload"
       crossorigin
-      href="/diwali/assets/festival-config-DMHGmm_6.js"
+      href="/assets/festival-config-DMHGmm_6.js"
     />
     <link
       rel="modulepreload"
       crossorigin
-      href="/diwali/assets/config-CTwGFHgE.js"
+      href="/assets/config-CTwGFHgE.js"
     />
     <link
       rel="modulepreload"
       crossorigin
-      href="/diwali/assets/game-modes-qJzg1Wyo.js"
+      href="/assets/game-modes-qJzg1Wyo.js"
     />
     <link
       rel="stylesheet"
       crossorigin
-      href="/diwali/assets/index-CtX4t3vl.css"
+      href="/assets/index-CtX4t3vl.css"
     />
     <script src="/assets/peerjs.min.js"></script>
 
@@ -75,6 +71,20 @@
       }
       #couple-actions-dock.bedroom-visible {
         display: flex !important;
+      }
+      #interact[hidden] {
+        display: none !important;
+      }
+      #interact.gate-celebration-btn {
+        background: linear-gradient(135deg, #ff69b4, #c084fc) !important;
+        color: #ffffff !important;
+        border: 2px solid #ffe4f0 !important;
+        border-radius: 30px !important;
+        padding: 12px 24px !important;
+        font-size: 0.95rem !important;
+        font-weight: 800 !important;
+        box-shadow: 0 8px 28px rgba(255, 105, 180, 0.55) !important;
+        cursor: pointer !important;
       }
 
       /* Phase 3 HUD Buttons */
@@ -96,6 +106,9 @@
       .couple-tool-btn:hover {
         transform: translateY(-1px) !important;
         box-shadow: 0 4px 12px rgba(255, 64, 129, 0.4) !important;
+      }
+      #btn-mic-mute[hidden] {
+        display: none !important;
       }
       #btn-hold-hands.active {
         background: linear-gradient(135deg, #e91e63, #ff4081) !important;
@@ -442,23 +455,34 @@
     <div id="game"></div>
     <div id="reticle" aria-hidden="true"></div>
     <div id="loading">
-      <span>DIWALI MELA</span><small>Ghar se shuru, dil tak.</small>
+      <span>2ND MONTH ANNIVERSARY</span><small>Iglu &amp; Uglu · Celebrating 2 Months of Love 💖</small>
     </div>
     <div id="fade"></div>
     <header>
       <div class="brand">
-        <img
-          src="/diwali/art/diwali-mela-logo.webp"
-          alt="Diwali Mela"
-          width="210"
-          height="70"
-        />
+        <span
+          style="
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 14px;
+            border-radius: 999px;
+            background: rgba(58, 18, 66, 0.85);
+            border: 1.5px solid #ffb6d9;
+            color: #ffe4f0;
+            font-weight: 800;
+            font-size: 0.85rem;
+            letter-spacing: 0.6px;
+            box-shadow: 0 4px 16px rgba(255, 105, 180, 0.3);
+          "
+          >💖 2nd Month Anniversary • Iglu &amp; Uglu</span
+        >
       </div>
       <div class="top-tools">
-        <span id="clock">DOPAHAR</span
-        ><button id="sound" aria-label="Awaaz on ya off karo">
+        <span id="clock">2ND MONTH ANNIVERSARY</span
+        ><button id="sound" aria-label="Sound effects on ya off karo">
           ♫ Sound off</button
-        ><button id="music">Music</button><button id="roof">Camera: POV</button
+        ><button id="roof">Camera: POV</button
         ><button id="bag">Bag <span id="bag-count">0</span></button
         ><button id="friends" aria-label="Open multiplayer rooms">
           Multiplayer</button
@@ -519,7 +543,7 @@
     </div>
     <aside id="map-dock">
       <button id="map-open" aria-label="Ghoomne ka map kholo">
-        SHARMA COLONY <span>↗ M</span></button
+        2ND MONTH ANNIVERSARY <span>↗ M</span></button
       ><canvas
         id="minimap"
         width="160"
@@ -527,11 +551,9 @@
         aria-label="Map aur tumhari location"
       ></canvas>
       <nav id="travel">
-        <button data-zone="home">01 <span>Apna ghar</span><i>●</i></button
-        ><button data-zone="neighborhood">
-          02 <span>Apna mohalla</span><i>⌁</i></button
-        ><button data-zone="market">
-          03 <span>Diwali bazaar</span><i>⌁</i>
+        <button data-zone="home">01 <span>iglu~uglu house</span><i>●</i></button
+        ><button data-zone="celebration">
+          02 <span>Celebration Pawrtyy</span><i>⌁</i>
         </button>
       </nav>
     </aside>
@@ -540,57 +562,12 @@
       <div id="place"></div>
     </div>
     <div id="toast" role="status"></div>
-    <aside id="party-show-banner" hidden aria-label="Friends’ fireworks show">
-      <strong>Friends’ fireworks · 20 shots</strong
+    <aside id="party-show-banner" hidden aria-label="Anniversary celebration show">
+      <strong>Celebration Show · 20 shots</strong
       ><small id="party-show-progress"></small>
     </aside>
     <div id="party-show-notice" hidden role="status"></div>
-    <aside id="radio-dock" hidden aria-label="Diwali YouTube radio">
-      <div class="radio-heading">
-        <small>♫ MELA RADIO · DIWALI</small
-        ><button id="radio-close" aria-label="Radio band karo">×</button>
-      </div>
-      <button
-        id="radio-list-toggle"
-        aria-expanded="false"
-        aria-controls="radio-track-list"
-      >
-        <strong id="radio-title">Diwali playlist</strong
-        ><span aria-hidden="true">⌄</span>
-      </button>
-      <div id="radio-track-list" hidden></div>
-      <div class="radio-progress">
-        <input
-          id="radio-seek"
-          type="range"
-          min="0"
-          max="100"
-          value="0"
-          aria-label="Gaane mein aage peeche karo"
-        />
-        <div class="radio-times">
-          <span id="radio-time">0:00</span><span id="radio-duration">0:00</span>
-        </div>
-      </div>
-      <div class="radio-buttons">
-        <button id="radio-prev" aria-label="Pichhla gaana">⏮</button
-        ><button id="radio-play" aria-label="Gaana chalao">▶</button
-        ><button id="radio-next" aria-label="Agla gaana">⏭</button
-        ><label class="radio-volume"
-          ><span aria-hidden="true">♫</span
-          ><input
-            id="radio-volume"
-            type="range"
-            min="0"
-            max="60"
-            value="18"
-            aria-label="Radio ki awaaz"
-        /></label>
-      </div>
-      <div class="radio-video"><div id="youtube-player"></div></div>
-      <small id="radio-status" role="status">Gaane ke liye tap karo</small>
-    </aside>
-    <aside id="cinema-controls" hidden aria-label="Community movie screen">
+    <aside id="cinema-controls" hidden aria-label="Couple movie screen">
       <small>Movie night · Apna YouTube video</small>
       <p id="cinema-status" role="status"></p>
       <button id="cinema-back">Stand up &amp; explore</button
@@ -608,9 +585,9 @@
         /><button id="cinema-watch">Video chalao</button>
       </details>
     </aside>
-    <aside id="finale-controls" hidden aria-label="Mohalle ka fireworks show">
-      <small>DIWALI MELA · AAKHRI MISSION</small
-      ><strong>Ek raat, sabke saath</strong>
+    <aside id="finale-controls" hidden aria-label="Anniversary fireworks show">
+      <small>2ND MONTH ANNIVERSARY · SKY SHOW</small
+      ><strong>Ek raat, hamesha ke liye saath</strong>
       <p id="finale-hint">Aasmaan ki taraf dekho</p>
       <progress
         id="finale-progress"
@@ -644,7 +621,7 @@
       >
     </footer>
     <div id="joystick" aria-label="Chalne ka joystick"><i></i></div>
-    <button id="interact" disabled>Apna ghar ghoomo</button
+    <button id="interact" hidden disabled>go to celebration pawrtyy</button
     ><button id="sprint" aria-label="Daudo">Daudo</button
     ><button id="mobile-map" aria-label="Map kholo">Map</button>
     <aside id="ride-controls" hidden>
@@ -690,8 +667,8 @@
         </div>
         <div id="chat-messages" class="chat-messages">
           <div class="chat-msg partner">
-            <span class="sender-tag">Diwali Mela 💖</span>
-            <span class="msg-text">Happy Diwali! Chat live and talk on voice anytime 🎆</span>
+            <span class="sender-tag">2nd Month Anniversary 💖</span>
+            <span class="msg-text">Happy 2nd Month Anniversary! Chat live and talk on voice anytime ✨🎂</span>
             <span class="msg-meta"><span class="msg-time">Today</span></span>
           </div>
         </div>
@@ -806,10 +783,10 @@
               letter-spacing: 1px;
               text-transform: uppercase;
             "
-            >🌸 DIWALI BAZAAR · 100% FREE STALL 🌸</span
+            >🌸 2ND MONTH ANNIVERSARY • GIFT STALL 🌸</span
           >
           <h2 style="margin: 2px 0 0; font-size: 1.45rem; color: #ffe4e1">
-            Mela Market Counter
+            Anniversary Surprise Counter
           </h2>
         </div>
         <button

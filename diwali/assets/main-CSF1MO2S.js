@@ -6276,19 +6276,7 @@ function or() {
         t !== k &&
           ((t = k), ["ganesh", "lakshmi"].includes(T) && (k ? te() : j(T)));
       },
-      ambience(k, V, X) {
-        if (
-          (V !== o && ((o = V), (a = 0.8)),
-          !p || !h || document.hidden || !En(V, X) || ((a -= k), a > 0))
-        )
-          return;
-        a = nr(X);
-        const J = En(V, X) * b;
-        M("burst", J * 0.5) ||
-          (E(J, 0.1, 3200),
-          E(J * 0.65, 0.7, 950),
-          F(64 + Math.random() * 36, 0.5, J * 0.22));
-      },
+      ambience() {},
       setTheme: j,
       toggle() {
         return (
@@ -6393,25 +6381,12 @@ function or() {
             _e === B && ((H = !1), _(!1), C(T));
           }));
       },
-      async playSource(k, V = 0) {
-        /^\/(?!\/)|^https:\/\//.test(k) &&
-          ((O.src = k),
-          (O.onloadedmetadata = () => {
-            O.currentTime = V;
-          }),
-          (O.loop = !0),
-          W(),
-          p && w && !u && O.play().catch(() => {}));
-      },
+      async playSource() {},
       stopSource() {
         (O.pause(), O.removeAttribute("src"), O.load());
       },
-      chime() {
-        (F(523, 0.6, 0.014), F(659, 0.8, 0.008, 0.16));
-      },
-      mission() {
-        (F(392, 1, 0.018), F(523, 1.2, 0.012, 0.2));
-      },
+      chime() {},
+      mission() {},
       step() {},
       action(k, V = 1) {
         if (

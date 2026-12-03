@@ -323,142 +323,118 @@ export let cakeCuttingSong = toAbsoluteUrl(
 );
 
 // ----------------------------------------------------------------------------
-// Party Dance Songs (5 tracks with titles for Celebration Stage 8 Music Panel)
+// Stage 8 Western & Romantic Couple Dance Songs (6 Exact Tracks)
+// Tier 1: Local assets/music/dance/<slug>.mp3/.m4a | Tier 2: YouTube Audio | Tier 3: Synth
 // ----------------------------------------------------------------------------
 export const partyDanceSongs = [
   {
-    title: "1. Baby Pink Moonlight (Anniversary Mix)",
-    artist: "Iglu & Uglu Music",
+    title: "Sooraj Dooba Hain",
+    artist: "Arijit Singh & Aditi Singh Sharma",
+    youtubeId: "nJZcbidTutE",
+    localBase: "assets/music/dance/sooraj-dooba-hain",
     url: createSynthWavBlobUrl({
       notes: [329.63, 392.0, 493.88, 523.25, 659.25, 523.25, 493.88, 392.0],
-      tempoBpm: 120,
+      tempoBpm: 124,
       durationSec: 18,
       waveform: "dance",
       bassFreq: 130.81,
     }),
   },
   {
-    title: "2. Two Months Together (Starlight Groove)",
-    artist: "Iglu & Uglu Music",
+    title: "Ghungroo",
+    artist: "Arijit Singh & Shilpa Rao",
+    youtubeId: "qFkNATtc3mc",
+    localBase: "assets/music/dance/ghungroo",
     url: createSynthWavBlobUrl({
       notes: [293.66, 392.0, 440.0, 587.33, 523.25, 440.0, 392.0, 329.63],
-      tempoBpm: 124,
+      tempoBpm: 122,
       durationSec: 18,
       waveform: "dance",
       bassFreq: 146.83,
     }),
   },
   {
-    title: "3. Rose-Gold Slow Dance",
-    artist: "Iglu & Uglu Music",
-    url: createSynthWavBlobUrl({
-      notes: [261.63, 329.63, 392.0, 440.0, 392.0, 329.63, 293.66, 261.63],
-      tempoBpm: 94,
-      durationSec: 18,
-      waveform: "warm",
-      bassFreq: 130.81,
-    }),
-  },
-  {
-    title: "4. Lavender Confetti Night",
-    artist: "Iglu & Uglu Music",
+    title: "Kangna Tera Ni",
+    artist: "Dr. Zeus",
+    youtubeId: "zlRiQ8-iZLk",
+    localBase: "assets/music/dance/kangna-tera-ni",
     url: createSynthWavBlobUrl({
       notes: [349.23, 440.0, 523.25, 659.25, 587.33, 523.25, 440.0, 349.23],
-      tempoBpm: 126,
+      tempoBpm: 118,
       durationSec: 18,
       waveform: "dance",
       bassFreq: 174.61,
     }),
   },
   {
-    title: "5. Forever Us (Pawrtyy Encore)",
-    artist: "Iglu & Uglu Music",
+    title: "Chal Wahan Jaate Hain",
+    artist: "Arijit Singh",
+    youtubeId: "MVpAAJzPEds",
+    localBase: "assets/music/dance/chal-wahan-jaate-hain",
     url: createSynthWavBlobUrl({
-      notes: [392.0, 493.88, 587.33, 783.99, 659.25, 587.33, 493.88, 392.0],
-      tempoBpm: 128,
+      notes: [261.63, 329.63, 392.0, 440.0, 392.0, 329.63, 293.66, 261.63],
+      tempoBpm: 92,
       durationSec: 18,
-      waveform: "dance",
-      bassFreq: 196.0,
+      waveform: "warm",
+      bassFreq: 130.81,
+    }),
+  },
+  {
+    title: "Perfect - Ed Sheeran",
+    artist: "Ed Sheeran",
+    youtubeId: "2Vv-BfVoq4g",
+    localBase: "assets/music/dance/perfect-ed-sheeran",
+    url: createSynthWavBlobUrl({
+      notes: [293.66, 369.99, 440.0, 587.33, 493.88, 440.0, 369.99, 293.66],
+      tempoBpm: 95,
+      durationSec: 18,
+      waveform: "warm",
+      bassFreq: 146.83,
+    }),
+  },
+  {
+    title: "Until I Found You - Stephen Sanchez",
+    artist: "Stephen Sanchez",
+    youtubeId: "GxldQ9eX2wo",
+    localBase: "assets/music/dance/until-i-found-you",
+    url: createSynthWavBlobUrl({
+      notes: [261.63, 329.63, 392.0, 493.88, 523.25, 440.0, 392.0, 329.63],
+      tempoBpm: 101,
+      durationSec: 18,
+      waveform: "warm",
+      bassFreq: 130.81,
     }),
   },
 ];
 
 // ----------------------------------------------------------------------------
-// Stage 7 Sky Photo Album Slideshow (8 high-res romantic placeholder cards)
-// Replace any entry below with your own couple photo URL (e.g. "/photos/pic1.jpg")
+// Stage 7 Sky Photo Album Slideshow (Real Couple Photos from assets/photos/)
+// Set `rotateDeg` (e.g. 90, -90, 180) in `slideshowPhotoMeta` if any photo is sideways
 // ----------------------------------------------------------------------------
-export const slideshowPhotos = [
-  createLoveCardImageUrl({
-    badge: "MEMORY 01 • DAY ONE",
-    emoji: "🌸",
-    title: "Where Our Story Began",
-    subtitle: "The very first hello that changed everything",
-    palette: ["#ffb6d9", "#d8b4f8", "#32133d"],
-    accent: "#ff69b4",
-  }),
-  createLoveCardImageUrl({
-    badge: "MEMORY 02 • MONTH 1",
-    emoji: "💬",
-    title: "Late Night Calls & Smiles",
-    subtitle: "Hours felt like minutes talking to you",
-    palette: ["#ffc2e2", "#c8b6ff", "#241442"],
-    accent: "#ea80fc",
-  }),
-  createLoveCardImageUrl({
-    badge: "MEMORY 03 • COZY DAYS",
-    emoji: "🏡",
-    title: "Our iglu~uglu house",
-    subtitle: "A tiny pastel world built just for the two of us",
-    palette: ["#ffd1dc", "#e2c2ff", "#38143b"],
-    accent: "#ff80ab",
-  }),
-  createLoveCardImageUrl({
-    badge: "MEMORY 04 • HAND IN HAND",
-    emoji: "🤝",
-    title: "Always Side by Side",
-    subtitle: "Holding your hand makes every step magic",
-    palette: ["#ffb6d9", "#b8c0ff", "#27143d"],
-    accent: "#ff4081",
-  }),
-  createLoveCardImageUrl({
-    badge: "MEMORY 05 • SWEETEST BOND",
-    emoji: "🌹",
-    title: "Every Little Moment",
-    subtitle: "Your laugh is still my favorite sound",
-    palette: ["#ffc8dd", "#cdb4db", "#3a153a"],
-    accent: "#ff5c8a",
-  }),
-  createLoveCardImageUrl({
-    badge: "MEMORY 06 • MONTH 2",
-    emoji: "🎂",
-    title: "Happy 2nd Month!",
-    subtitle: "Two months of warmth, care, and endless love",
-    palette: ["#ffafcc", "#d8b4f8", "#2d1240"],
-    accent: "#ffd166",
-  }),
-  createLoveCardImageUrl({
-    badge: "MEMORY 07 • UNDER THE SNOW",
-    emoji: "❄️",
-    title: "Baby-Pink Snowflakes",
-    subtitle: "Dancing under a sky full of promises",
-    palette: ["#ffb6d9", "#e0c3fc", "#231238"],
-    accent: "#ffb6d9",
-  }),
-  createLoveCardImageUrl({
-    badge: "MEMORY 08 • FOREVER US",
-    emoji: "💖",
-    title: "I Love You Forever",
-    subtitle: "Here's to Month 2 and all our tomorrows ❤️",
-    palette: ["#ffc2d1", "#e2b6ff", "#3b0f3f"],
-    accent: "#ff4081",
-  }),
+const REAL_COUPLE_PHOTOS = [
+  "assets/photos/WhatsApp Image 2026-12-03 at 10.37.42 PM.jpeg",
+  "assets/photos/WhatsApp Image 2026-12-03 at 10.37.42 PM (1).jpeg",
+  "assets/photos/WhatsApp Image 2026-12-03 at 10.37.42 PM (2).jpeg",
+  "assets/photos/WhatsApp Image 2026-12-03 at 10.37.43 PM.jpeg",
+  "assets/photos/WhatsApp Image 2026-12-03 at 10.37.43 PM (1).jpeg",
+  "assets/photos/WhatsApp Image 2026-12-03 at 10.37.43 PM (2).jpeg",
+  "assets/photos/WhatsApp Image 2026-12-03 at 10.37.44 PM.jpeg",
 ];
+
+export const slideshowPhotos = REAL_COUPLE_PHOTOS.map((p) =>
+  toAbsoluteUrl("/" + encodeURI(p)),
+);
+
+export const slideshowPhotoMeta = REAL_COUPLE_PHOTOS.map(() => ({
+  rotateDeg: 0, // Change to 90, -90, or 180 if any photo needs rotation
+}));
 
 export const ANNIVERSARY_MEDIA = {
   stageSongs,
   cakeCuttingSong,
   partyDanceSongs,
   slideshowPhotos,
+  slideshowPhotoMeta,
   resolveStageAudioUrl,
   CUSTOM_STAGE_AUDIO_BASES,
   CUSTOM_CAKE_AUDIO_BASE,
@@ -478,6 +454,21 @@ if (typeof window !== "undefined") {
       ANNIVERSARY_MEDIA.cakeCuttingSong = url;
     }
   });
+  // Auto-discover any added/renamed photos (e.g. 1.jpeg..7.jpeg or WhatsApp photos)
+  if (typeof fetch === "function") {
+    fetch("/api/list-photos")
+      .then((r) => (r.ok && (r.headers.get("content-type") || "").includes("json") ? r.json() : null))
+      .then((data) => {
+        if (Array.isArray(data?.photos) && data.photos.length > 0) {
+          const absPhotos = data.photos.map((rel) => toAbsoluteUrl(rel));
+          slideshowPhotos.splice(0, slideshowPhotos.length, ...absPhotos);
+          while (slideshowPhotoMeta.length < absPhotos.length) {
+            slideshowPhotoMeta.push({ rotateDeg: 0 });
+          }
+        }
+      })
+      .catch(() => {});
+  }
 }
 
 export default ANNIVERSARY_MEDIA;

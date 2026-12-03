@@ -20,7 +20,9 @@ import {
   m as Color,
   A as AdditiveBlending,
   U as PointLight,
+  r as LinearFilter,
 } from "./world-opFD36TP.js";
+import { getSparkleDotTexture } from "./stage-fireworks.js";
 
 // ----------------------------------------------------------------------------
 // 1. 3D Diagonal Satin "Soulmates" Sash for Both Avatars
@@ -80,32 +82,40 @@ export function equipSoulmatesSash(avatar) {
     map: getSoulmatesSashTexture(),
     side: DoubleSide,
     toneMapped: false,
+    polygonOffset: true,
+    polygonOffsetFactor: -4,
+    polygonOffsetUnits: -4,
   });
   const ribbonMat = new MeshStandardMaterial({
     color: 0xffb6d9,
     roughness: 0.35,
     metalness: 0.25,
+    polygonOffset: true,
+    polygonOffsetFactor: -2,
+    polygonOffsetUnits: -2,
   });
 
-  // Diagonal front & back sash ribbons spanning right shoulder to left waist (clear of jacket/lehenga chest)
-  const frontStrip = new Mesh(new PlaneGeometry(0.82, 0.17), sashMat);
-  frontStrip.position.set(0, 1.04, 0.22);
+  // Diagonal front & back sash ribbons clearly OUTSIDE torso, jacket, dupatta & skirt
+  const frontStrip = new Mesh(new PlaneGeometry(0.86, 0.18), sashMat);
+  frontStrip.position.set(0, 1.05, 0.305);
   frontStrip.rotation.z = -0.78;
+  frontStrip.renderOrder = 4;
   sashGroup.add(frontStrip);
 
-  const backStrip = new Mesh(new PlaneGeometry(0.82, 0.17), sashMat);
-  backStrip.position.set(0, 1.04, -0.22);
+  const backStrip = new Mesh(new PlaneGeometry(0.86, 0.18), sashMat);
+  backStrip.position.set(0, 1.05, -0.265);
   backStrip.rotation.y = Math.PI;
   backStrip.rotation.z = 0.78;
+  backStrip.renderOrder = 4;
   sashGroup.add(backStrip);
 
-  // Shoulder & hip wrap connectors so sash hugs the torso seamlessly
-  const shoulderCap = new Mesh(new BoxGeometry(0.14, 0.08, 0.45), ribbonMat);
-  shoulderCap.position.set(0.24, 1.32, 0);
+  // Shoulder & hip wrap connectors cleanly framing exterior of outfit
+  const shoulderCap = new Mesh(new BoxGeometry(0.15, 0.08, 0.58), ribbonMat);
+  shoulderCap.position.set(0.27, 1.35, 0.02);
   sashGroup.add(shoulderCap);
 
-  const waistKnot = new Mesh(new SphereGeometry(0.065, 8, 8), new MeshBasicMaterial({ color: 0xffd700 }));
-  waistKnot.position.set(-0.24, 0.76, 0.215);
+  const waistKnot = new Mesh(new SphereGeometry(0.07, 8, 8), new MeshBasicMaterial({ color: 0xffd700 }));
+  waistKnot.position.set(-0.27, 0.75, 0.305);
   sashGroup.add(waistKnot);
 
   avatar.pose.add(sashGroup);
@@ -301,38 +311,39 @@ export function createSilverCakeKnife() {
 }
 
 // ----------------------------------------------------------------------------
-// 3. Multi-Animation 3D Sky Photo Album Slideshow (6+ Distinct Transitions)
+// 3. Multi-Animation 3D Sky Photo Album Slideshow (Adaptive Aspect Ratio + Razor-Sharp Quality)
 // ----------------------------------------------------------------------------
-export function createSkyPhotoSlideshow(scene, photos = [], position = { x: 0, y: 10.5, z: -172 }) {
+export function createSkyPhotoSlideshow(
+  scene,
+  photos = [],
+  position = { x: 0, y: 10.5, z: -172 },
+  { photoMeta = [] } = {},
+) {
   const rootGroup = new Group();
   rootGroup.position.set(position.x, position.y, position.z);
   rootGroup.userData.dynamic = true;
   rootGroup.visible = false;
   scene.add(rootGroup);
 
-  // Rose-Gold Picture Frame Container
+  // Rose-Gold Picture Frame Container (dynamically scaled per photo aspect ratio!)
   const frameGroup = new Group();
   rootGroup.add(frameGroup);
 
   const frameBack = new Mesh(
-    new BoxGeometry(11.6, 7.8, 0.24),
+    new BoxGeometry(1, 1, 0.24),
     new MeshStandardMaterial({ color: 0x3b174f, roughness: 0.45, metalness: 0.35 }),
   );
   frameBack.position.z = -0.15;
   frameGroup.add(frameBack);
 
   const borderMat = new MeshBasicMaterial({ color: 0xf7c6c7, toneMapped: false });
-  const topBar = new Mesh(new BoxGeometry(12.0, 0.28, 0.34), borderMat);
-  topBar.position.y = 4.0;
-  const botBar = new Mesh(new BoxGeometry(12.0, 0.28, 0.34), borderMat);
-  botBar.position.y = -4.0;
-  const leftBar = new Mesh(new BoxGeometry(0.28, 8.2, 0.34), borderMat);
-  leftBar.position.x = -5.88;
-  const rightBar = new Mesh(new BoxGeometry(0.28, 8.2, 0.34), borderMat);
-  rightBar.position.x = 5.88;
+  const topBar = new Mesh(new BoxGeometry(1, 0.28, 0.34), borderMat);
+  const botBar = new Mesh(new BoxGeometry(1, 0.28, 0.34), borderMat);
+  const leftBar = new Mesh(new BoxGeometry(0.28, 1, 0.34), borderMat);
+  const rightBar = new Mesh(new BoxGeometry(0.28, 1, 0.34), borderMat);
   frameGroup.add(topBar, botBar, leftBar, rightBar);
 
-  // Photo Canvas Plane
+  // Adaptive 1x1 Unit Photo Plane (scaled dynamically to exact image naturalWidth / naturalHeight)
   const photoMat = new MeshBasicMaterial({
     color: 0xffffff,
     transparent: true,
@@ -340,26 +351,86 @@ export function createSkyPhotoSlideshow(scene, photos = [], position = { x: 0, y
     side: DoubleSide,
     toneMapped: false,
   });
-  const photoMesh = new Mesh(new PlaneGeometry(11.2, 7.45), photoMat);
+  const photoMesh = new Mesh(new PlaneGeometry(1, 1), photoMat);
   photoMesh.position.z = 0.02;
   frameGroup.add(photoMesh);
 
-  // Load Textures cleanly via HTMLImageElement -> CanvasTexture (works synchronously for data URLs + CORS-safe)
-  const textures = photos.map((url) => {
-    const tex = new CanvasTexture(document.createElement("canvas"));
+  let currentIdx = 0;
+
+  function resizeFrameForAspect(aspect) {
+    const safeAspect = Number.isFinite(aspect) && aspect > 0.2 ? aspect : 1.5;
+    const maxW = 11.4;
+    const maxH = 7.8;
+    let w, h;
+    if (safeAspect >= maxW / maxH) {
+      w = maxW;
+      h = maxW / safeAspect;
+    } else {
+      h = maxH;
+      w = maxH * safeAspect;
+    }
+    photoMesh.scale.set(w, h, 1);
+    frameBack.scale.set(w + 0.42, h + 0.42, 1);
+    topBar.scale.set(w + 0.56, 1, 1);
+    topBar.position.set(0, h / 2 + 0.14, 0);
+    botBar.scale.set(w + 0.56, 1, 1);
+    botBar.position.set(0, -h / 2 - 0.14, 0);
+    leftBar.scale.set(1, h + 0.56, 1);
+    leftBar.position.set(-w / 2 - 0.14, 0, 0);
+    rightBar.scale.set(1, h + 0.56, 1);
+    rightBar.position.set(w / 2 + 0.14, 0, 0);
+  }
+
+  resizeFrameForAspect(1.5);
+
+  const slideEntries = photos.map((entry, idx) => {
+    const url = typeof entry === "string" ? entry : entry.url;
+    const rotateDeg =
+      (typeof entry === "object" && entry?.rotateDeg) ||
+      photoMeta[idx]?.rotateDeg ||
+      0;
+
+    const c = document.createElement("canvas");
+    c.width = 64;
+    c.height = 64;
+    const tex = new CanvasTexture(c);
     tex.colorSpace = SRGBColorSpace;
+    tex.minFilter = LinearFilter;
+    tex.magFilter = LinearFilter;
+    tex.generateMipmaps = false;
+    tex.anisotropy =
+      (typeof window !== "undefined" && window.celebrationMaxAnisotropy) || 8;
+
+    const slot = { tex, aspect: 1.5, loaded: false };
     const img = new Image();
     img.crossOrigin = "anonymous";
     img.onload = () => {
-      const c = tex.image;
-      c.width = img.naturalWidth || 960;
-      c.height = img.naturalHeight || 640;
+      const nw = img.naturalWidth || 960;
+      const nh = img.naturalHeight || 640;
+      const rad = (rotateDeg * Math.PI) / 180;
+      const swap = Math.abs(rotateDeg) % 180 === 90;
+      c.width = swap ? nh : nw;
+      c.height = swap ? nw : nh;
       const ctx = c.getContext("2d");
-      ctx.drawImage(img, 0, 0, c.width, c.height);
+      ctx.save();
+      ctx.translate(c.width / 2, c.height / 2);
+      if (rad) ctx.rotate(rad);
+      ctx.drawImage(img, -nw / 2, -nh / 2, nw, nh);
+      ctx.restore();
+
+      tex.anisotropy =
+        (typeof window !== "undefined" && window.celebrationMaxAnisotropy) || 8;
+      tex.minFilter = LinearFilter;
+      tex.generateMipmaps = false;
       tex.needsUpdate = true;
+      slot.aspect = c.width / c.height;
+      slot.loaded = true;
+      if (currentIdx === idx) {
+        resizeFrameForAspect(slot.aspect);
+      }
     };
     img.src = url;
-    return tex;
+    return slot;
   });
 
   // Transition Burst Particle Pool around the Frame (for Sparkles & Floating Hearts)
@@ -404,17 +475,18 @@ export function createSkyPhotoSlideshow(scene, photos = [], position = { x: 0, y
   }
 
   let active = false;
-  let currentIdx = 0;
   let slideTimer = 0;
   const SLIDE_DURATION = 4.6;
   const TRANSITION_DURATION = 1.05;
   const usedTransitions = [];
 
   function applySlide(idx) {
-    if (!textures.length) return;
-    currentIdx = idx % textures.length;
-    photoMat.map = textures[currentIdx];
+    if (!slideEntries.length) return;
+    currentIdx = idx % slideEntries.length;
+    const slot = slideEntries[currentIdx];
+    photoMat.map = slot.tex;
     photoMat.needsUpdate = true;
+    resizeFrameForAspect(slot.aspect);
     slideTimer = 0;
 
     const transitionType = currentIdx % 6;
@@ -506,7 +578,7 @@ export function createSkyPhotoSlideshow(scene, photos = [], position = { x: 0, y
     dispose() {
       scene.remove(rootGroup);
       pGeom.dispose();
-      textures.forEach((t) => t.dispose());
+      slideEntries.forEach((s) => s.tex.dispose());
     },
   };
 }
@@ -519,38 +591,57 @@ function getStage7SkyTextTexture() {
   if (cachedStage7TextTex) return cachedStage7TextTex;
   const cvs = document.createElement("canvas");
   cvs.width = 1600;
-  cvs.height = 420;
+  cvs.height = 440;
   const ctx = cvs.getContext("2d");
   ctx.clearRect(0, 0, cvs.width, cvs.height);
 
-  const rg = ctx.createRadialGradient(800, 210, 40, 800, 210, 720);
-  rg.addColorStop(0, "rgba(255, 105, 180, 0.42)");
-  rg.addColorStop(0.55, "rgba(96, 165, 250, 0.22)");
+  const rg = ctx.createRadialGradient(800, 220, 40, 800, 220, 740);
+  rg.addColorStop(0, "rgba(255, 105, 180, 0.36)");
+  rg.addColorStop(0.55, "rgba(96, 165, 250, 0.2)");
   rg.addColorStop(1, "rgba(0,0,0,0)");
   ctx.fillStyle = rg;
-  ctx.fillRect(0, 0, 1600, 420);
+  ctx.fillRect(0, 0, 1600, 440);
+
+  // Dark high-contrast pill card behind bold glowing text
+  ctx.save();
+  ctx.shadowColor = "rgba(0, 0, 0, 0.9)";
+  ctx.shadowBlur = 28;
+  ctx.fillStyle = "rgba(18, 5, 32, 0.92)";
+  ctx.beginPath();
+  if (ctx.roundRect) {
+    ctx.roundRect(110, 82, 1380, 276, 56);
+  } else {
+    ctx.rect(110, 82, 1380, 276);
+  }
+  ctx.fill();
+  ctx.strokeStyle = "#ff80ab";
+  ctx.lineWidth = 6;
+  ctx.stroke();
+  ctx.restore();
 
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.shadowColor = "#ff4081";
-  ctx.shadowBlur = 28;
-  ctx.fillStyle = "#fff5fa";
+  ctx.shadowBlur = 20;
+  ctx.fillStyle = "#ffffff";
   ctx.font = "bold 54px 'Segoe UI', system-ui, sans-serif";
-  ctx.fillText("happy 2nd anniversary to myh better half", 800, 155, 1500);
+  ctx.fillText("happy 2nd anniversary to myh better half", 800, 168, 1300);
 
   ctx.shadowColor = "#60a5fa";
-  ctx.shadowBlur = 24;
+  ctx.shadowBlur = 22;
   ctx.fillStyle = "#ffe4f2";
   ctx.font = "bold 62px 'Segoe UI', system-ui, sans-serif";
-  ctx.fillText("one and only one Trapti ! 💖", 800, 255, 1480);
+  ctx.fillText("one and only one Trapti ! 💖", 800, 272, 1300);
 
   cachedStage7TextTex = new CanvasTexture(cvs);
   cachedStage7TextTex.colorSpace = SRGBColorSpace;
+  cachedStage7TextTex.minFilter = LinearFilter;
+  cachedStage7TextTex.generateMipmaps = false;
   return cachedStage7TextTex;
 }
 
 export function launchStage7FinaleCracker(scene, worldPos, activeEffects) {
-  const count = 380;
+  const count = 200;
   const positions = new Float32Array(count * 3);
   const colors = new Float32Array(count * 3);
   const palette = [
@@ -565,11 +656,11 @@ export function launchStage7FinaleCracker(scene, worldPos, activeEffects) {
   for (let i = 0; i < count; i++) {
     const phi = Math.acos(1 - (2 * (i + 0.5)) / count);
     const theta = Math.PI * (1 + Math.sqrt(5)) * i;
-    const r = 8.5 + (i % 5) * 1.4;
+    const r = 6.2 + (i % 4) * 1.1;
     offsets.push({
       x: Math.sin(phi) * Math.cos(theta) * r * 1.35,
-      y: Math.cos(phi) * r * 0.78,
-      z: Math.sin(phi) * Math.sin(theta) * r * 0.65,
+      y: Math.cos(phi) * r * 0.72,
+      z: Math.sin(phi) * Math.sin(theta) * r * 0.55,
     });
     positions[i * 3] = worldPos.x;
     positions[i * 3 + 1] = worldPos.y;
@@ -585,10 +676,12 @@ export function launchStage7FinaleCracker(scene, worldPos, activeEffects) {
   geom.setAttribute("color", new Float32BufferAttribute(colors, 3));
 
   const pMat = new PointsMaterial({
-    size: 0.78,
+    size: 0.36,
+    map: getSparkleDotTexture(),
+    alphaTest: 0.01,
     vertexColors: true,
     transparent: true,
-    opacity: 1,
+    opacity: 0.96,
     blending: AdditiveBlending,
     depthWrite: false,
     toneMapped: false,

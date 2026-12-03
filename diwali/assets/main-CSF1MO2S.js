@@ -6922,6 +6922,7 @@ try {
 }
 me.setPixelRatio(He.pixelRatio);
 me.setSize(innerWidth, innerHeight);
+window.celebrationMaxAnisotropy = me.capabilities?.getMaxAnisotropy?.() || 8;
 me.outputColorSpace = ca;
 me.toneMapping = Do;
 me.toneMappingExposure = 1.1;

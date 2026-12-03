@@ -59,6 +59,24 @@ const server = http.createServer((req, res) => {
     return;
   }
 
+  // List all couple photos inside assets/photos/ (supports 1.jpeg..7.jpeg or WhatsApp Image *.jpeg/.png/.webp)
+  if (pathname === '/api/list-photos') {
+    const photosDir = path.join(rootDir, 'assets', 'photos');
+    let urls = [];
+    try {
+      if (fs.existsSync(photosDir)) {
+        urls = fs
+          .readdirSync(photosDir)
+          .filter((f) => /\.(jpe?g|png|webp)$/i.test(f))
+          .sort((a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' }))
+          .map((f) => '/' + encodeURI('assets/photos/' + f));
+      }
+    } catch {}
+    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-cache' });
+    res.end(JSON.stringify({ photos: urls }));
+    return;
+  }
+
   // Resolve custom stage audio base path across .mp3, .wav, .m4a, .ogg cleanly
   if (pathname === '/api/resolve-audio') {
     const base = (parsedUrl.searchParams.get('base') || '').replace(/^\/+/, '');

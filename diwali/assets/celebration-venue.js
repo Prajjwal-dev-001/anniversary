@@ -278,10 +278,43 @@ function createStageCurtainHall(root, builder, cfg, curtainZ, hallCenterZ) {
   const { box, sphere, cylinder } = builder;
   const stageNum = cfg.stage;
 
-  // Hall Floor & Pastel Carpet Pad
-  box(0, -0.02, hallCenterZ, 26, 0.08, 25, 0x321c47, false, "tile");
-  box(0, 0.04, hallCenterZ, 13.5, 0.05, 19, 0x4b245e);
-  box(0, 0.07, hallCenterZ, 10.5, 0.04, 15.5, 0xffdfec);
+  // Hall Floor & Pastel Carpet Pad (Zero empty black ground)
+  box(0, -0.02, hallCenterZ, 30, 0.08, 25, 0x3b1e54, false, "tile");
+  box(0, 0.03, hallCenterZ, 24, 0.05, 22, 0x452263);
+  box(0, 0.06, hallCenterZ, 13.5, 0.05, 19, 0x582972);
+  box(0, 0.08, hallCenterZ, 10.2, 0.04, 15.5, 0xffdfec);
+  // Central theme-colored aisle runner & floral border trim
+  box(0, 0.1, hallCenterZ, 3.8, 0.03, 18.5, 0xffb6d9);
+  for (let bz = hallCenterZ - 8.5; bz <= hallCenterZ + 8.5; bz += 2.2) {
+    for (const bx of [-2.1, 2.1]) {
+      sphere(bx, 0.22, bz, 0.19, cfg.djColor);
+      sphere(bx, 0.26, bz + 0.35, 0.14, 0xffffff);
+      builder.light(bx, 0.3, bz, cfg.djColor);
+    }
+  }
+
+  // Lush Side Ground Decor: Blooming Flower Beds, Heart Lamps, Decorative Pillars & Balloon Clusters
+  for (const sx of [-11.5, 11.5]) {
+    for (const szOff of [-7.0, 7.0]) {
+      const fz = hallCenterZ + szOff;
+      // Raised pastel planter bed with dense blooming blossoms
+      box(sx, 0.25, fz, 4.2, 0.5, 3.8, 0x5e2b7a, true);
+      box(sx, 0.52, fz, 4.4, 0.08, 4.0, 0xf7c6c7);
+      for (let fx = -1.4; fx <= 1.4; fx += 0.7) {
+        for (let fz2 = -1.1; fz2 <= 1.1; fz2 += 0.75) {
+          sphere(sx + fx, 0.68, fz + fz2, 0.24, (fx + fz2) > 0 ? cfg.djColor : 0xff80ab);
+        }
+      }
+      // Glowing heart lamp pedestal beside planter
+      cylinder(sx - Math.sign(sx) * 2.9, 0.7, fz, 0.18, 0.24, 1.4, 0xf7c6c7);
+      sphere(sx - Math.sign(sx) * 2.9, 1.55, fz, 0.28, cfg.djColor);
+      builder.light(sx - Math.sign(sx) * 2.9, 1.85, fz, cfg.djColor);
+    }
+    // Side decorative pavilion columns
+    cylinder(sx, 2.4, hallCenterZ, 0.22, 0.26, 4.8, 0xf2d5e5);
+    sphere(sx, 4.95, hallCenterZ, 0.36, 0xffb6d9);
+    builder.light(sx, 4.7, hallCenterZ, 0xffd6e7);
+  }
 
   // Love-Themed Archway Pillars at Curtain Entrance (z = curtainZ)
   for (const px of [-4.6, 4.6]) {
@@ -393,9 +426,24 @@ export function build(root) {
   box(0, -0.35, -86, 120, 0.5, 272, 0x221332);
   box(0, -0.05, -86, 56, 0.1, 246, 0x2f1a45, false, "tile");
 
-  // Entrance Promenade (z = 12..32)
-  box(0, 0.02, 22, 5.2, 0.04, 20, 0xe89eb8);
+  // Entrance Promenade (z = 12..32) & Lush Flanking Garden Beds
+  box(0, 0.0, 22, 30, 0.04, 21, 0x3b1e54);
+  box(0, 0.02, 22, 5.4, 0.04, 20, 0xe89eb8);
   box(0, 0.03, 22, 4.4, 0.04, 20, 0xffc6df);
+  for (const sx of [-9.5, 9.5]) {
+    for (const sz of [17.5, 25.5]) {
+      box(sx, 0.25, sz, 4.2, 0.5, 3.8, 0x5e2b7a, true);
+      box(sx, 0.52, sz, 4.4, 0.08, 4.0, 0xf7c6c7);
+      for (let fx = -1.4; fx <= 1.4; fx += 0.7) {
+        for (let fz = -1.1; fz <= 1.1; fz += 0.75) {
+          sphere(sx + fx, 0.68, sz + fz, 0.24, (fx + fz) > 0 ? 0xff80ab : 0xd8b4f8);
+        }
+      }
+      cylinder(sx - Math.sign(sx) * 2.8, 0.7, sz, 0.16, 0.22, 1.4, 0xf7c6c7);
+      sphere(sx - Math.sign(sx) * 2.8, 1.55, sz, 0.26, 0xffb6d9);
+      builder.light(sx - Math.sign(sx) * 2.8, 1.85, sz, 0xffb6d9);
+    }
+  }
   for (let z = 13; z <= 30; z += 1.6) {
     for (const side of [-2.35, 2.35]) {
       const petal = box(
@@ -465,9 +513,46 @@ export function build(root) {
     sparkle: true,
   };
   const stage7Hall = createStageCurtainHall(root, builder, stage7Cfg, -144, -156);
-  // Richer Stage 7 Terrace & Illuminated Carpet leading toward Cake & Stage 8
-  box(0, 0.08, -156, 22, 0.08, 22, 0x4b245e);
-  box(0, 0.12, -156, 17, 0.05, 19, 0xffb6d9);
+  // Richer Stage 7 Open-Sky Romantic Cafe around the Cake (Tables, Chairs, Fairy Canopies & Floral Arches)
+  box(0, 0.04, -157, 28, 0.08, 26, 0x3f1b58);
+  box(0, 0.09, -157, 22, 0.06, 22, 0x52246a);
+  box(0, 0.13, -157, 17, 0.05, 19, 0xffb6d9);
+
+  // Cozy Candlelit Cafe Tables & Chairs on Left & Right of Cake Terrace
+  for (const cx of [-6.8, 6.8]) {
+    for (const cz of [-151.5, -162.5]) {
+      // Cafe Table + Lace Top + Rose Vase + Warm Candle
+      cylinder(cx, 0.52, cz, 0.09, 0.12, 1.0, 0xf7c6c7);
+      cylinder(cx, 1.04, cz, 0.88, 0.88, 0.08, 0xfff0f7);
+      cylinder(cx, 1.24, cz, 0.09, 0.07, 0.32, 0xd8b4f8);
+      sphere(cx, 1.44, cz, 0.16, 0xff4081);
+      builder.light(cx, 1.55, cz, 0xffb6d9);
+      // Pair of cozy pastel cafe chairs facing table
+      for (const chz of [cz - 1.15, cz + 1.15]) {
+        cylinder(cx, 0.32, chz, 0.3, 0.3, 0.08, 0xffb6d9);
+        cylinder(cx, 0.16, chz, 0.06, 0.08, 0.32, 0xf7c6c7);
+        box(cx, 0.58, chz + Math.sign(chz - cz) * 0.24, 0.56, 0.52, 0.08, 0xd8b4f8);
+      }
+      // Corner floral cafe canopy posts
+      cylinder(cx + Math.sign(cx) * 2.2, 2.1, cz, 0.1, 0.13, 4.2, 0xf7c6c7);
+      sphere(cx + Math.sign(cx) * 2.2, 4.25, cz, 0.28, 0xff80ab);
+    }
+  }
+  // Overhead Open-Sky String Fairy Light Canopy & Floral Arches framing the Cafe & Cake
+  for (const cz of [-151.5, -157.0, -162.5]) {
+    for (let sx = -8.5; sx <= 8.5; sx += 1.7) {
+      const sag = Math.cos((sx / 8.5) * (Math.PI / 2)) * 0.55;
+      const fb = sphere(sx, 4.65 - sag, cz, 0.13, sx % 2 === 0 ? 0xffd6e7 : 0xffe0b5);
+      fb.userData.dynamic = true;
+      fairyBulbs.push(fb);
+    }
+  }
+  for (const fx of [-9.2, 9.2]) {
+    box(fx, 0.3, -157, 2.2, 0.55, 16, 0x4b2066, true);
+    for (let fz = -164; fz <= -150; fz += 2.0) {
+      sphere(fx, 0.72, fz, 0.28, fz % 4 === 0 ? 0xff4081 : 0xffb6d9);
+    }
+  }
 
   const grandCake = createGrandAnniversaryCake();
   grandCake.group.position.set(0, 0.05, -182);
@@ -478,18 +563,31 @@ export function build(root) {
     root,
     ANNIVERSARY_MEDIA?.slideshowPhotos || [],
     { x: 0, y: 10.6, z: -172 },
+    { photoMeta: ANNIVERSARY_MEDIA?.slideshowPhotoMeta || [] },
   );
 
   // Stage 8 — Final Couple Dance Floor Reveal (zCenter = -186)
   const stage8Floor = createStage8DanceStage(root, -186);
 
-  // Floating Heart Balloons along Entrance & Halls (including Stage 7)
+  // Floating Heart Balloons along Entrance, Cafe & Halls (dense clusters on sides!)
   const balloons = [
     createHeartBalloon(builder, -3.5, 3.1, 27.5, 0xff80ab, 1.9),
+    createHeartBalloon(builder, -4.1, 3.5, 27.2, 0xd8b4f8, 2.2),
     createHeartBalloon(builder, 3.5, 3.1, 27.5, 0xd8b4f8, 1.9),
+    createHeartBalloon(builder, 4.1, 3.5, 27.2, 0xffb6d9, 2.2),
+    createHeartBalloon(builder, -6.5, 3.2, 20.5, 0xff80ab, 2.0),
+    createHeartBalloon(builder, 6.5, 3.2, 20.5, 0xd8b4f8, 2.0),
+    createHeartBalloon(builder, -8.5, 3.4, -151.5, 0xff4081, 2.2),
+    createHeartBalloon(builder, 8.5, 3.4, -151.5, 0xffb6d9, 2.2),
+    createHeartBalloon(builder, -8.5, 3.6, -162.5, 0xd8b4f8, 2.4),
+    createHeartBalloon(builder, 8.5, 3.6, -162.5, 0xff4081, 2.4),
     ...[...halls, stage7Hall].flatMap((h) => [
       createHeartBalloon(builder, -6.2, 3.4, h.curtainZ - 1.5, h.cfg.djColor, 2.0),
       createHeartBalloon(builder, 6.2, 3.4, h.curtainZ - 1.5, 0xffb6d9, 2.0),
+      createHeartBalloon(builder, -10.8, 3.7, h.hallCenterZ - 3.5, h.cfg.djColor, 2.3),
+      createHeartBalloon(builder, -11.4, 4.1, h.hallCenterZ - 3.1, 0xff80ab, 2.5),
+      createHeartBalloon(builder, 10.8, 3.7, h.hallCenterZ + 3.5, 0xffb6d9, 2.3),
+      createHeartBalloon(builder, 11.4, 4.1, h.hallCenterZ + 3.1, h.cfg.djColor, 2.5),
     ]),
   ];
 
@@ -550,23 +648,32 @@ export function build(root) {
   stage1Doves.setVisible(true);
   stage1Flowers.setVisible(true);
 
-  // 3. Stage 4 Continuous Romantic Red Heart Rain
+  // 3. Stage 4 Rich Continuous Romantic Red Heart Rain
   const stage4HeartRain = createFallingHearts(root, {
     center: { x: 0, y: 12, z: halls[3].hallCenterZ },
-    area: { x: 26, y: 22, z: 26 },
-    count: 190,
+    area: { x: 34, y: 24, z: 30 },
+    count: 320,
     mode: "rain",
   });
   stage4HeartRain.setVisible(false);
 
-  // 4. Stage 5 Plentiful Red Heart Snow Drift
+  // 4. Stage 5 Plentiful Red Heart Snow Shower
   const stage5HeartSnow = createFallingHearts(root, {
     center: { x: 0, y: 12, z: halls[4].hallCenterZ },
-    area: { x: 26, y: 22, z: 26 },
-    count: 200,
+    area: { x: 34, y: 24, z: 30 },
+    count: 320,
     mode: "snow",
   });
   stage5HeartSnow.setVisible(false);
+
+  // 5. Stage 7 Open-Sky Romantic Cafe Continuous Love Hearts Shower
+  const stage7HeartShower = createFallingHearts(root, {
+    center: { x: 0, y: 12, z: -158 },
+    area: { x: 46, y: 24, z: 46 },
+    count: 260,
+    mode: "snow",
+  });
+  stage7HeartShower.setVisible(false);
 
   // --------------------------------------------------------------------------
   // Sequential Stage Audio, Curtain Reveal & Finale / Dance Engine (Stages 1-8)
@@ -647,11 +754,91 @@ export function build(root) {
     },
   });
 
+  let ytPlayer = null;
+  let ytApiLoading = false;
+  function stopDanceYtPlayer() {
+    try {
+      ytPlayer?.stopVideo?.();
+    } catch {}
+  }
+
+  function startDanceYtFallback(youtubeId, expectedIdx) {
+    if (typeof document === "undefined" || typeof window === "undefined") return;
+    if (!youtubeId || navigator.onLine === false) return;
+
+    const ensureHost = () => {
+      let el = document.getElementById("dance-yt-player");
+      if (!el) {
+        el = document.createElement("div");
+        el.id = "dance-yt-player";
+        el.style.cssText = "position:fixed;left:-9999px;top:-9999px;width:1px;height:1px;opacity:0;pointer-events:none;";
+        document.body.appendChild(el);
+      }
+      return el;
+    };
+
+    const bootPlayer = () => {
+      if (!window.YT?.Player || !danceSongPlaying || selectedDanceSongIdx !== expectedIdx) return;
+      ensureHost();
+      try {
+        if (!ytPlayer) {
+          ytPlayer = new window.YT.Player("dance-yt-player", {
+            height: "1",
+            width: "1",
+            videoId: youtubeId,
+            playerVars: { autoplay: 1, loop: 1, playlist: youtubeId, controls: 0 },
+            events: {
+              onReady: (ev) => {
+                if (danceSongPlaying && selectedDanceSongIdx === expectedIdx) {
+                  ev.target.setVolume?.(78);
+                  ev.target.playVideo?.();
+                }
+              },
+              onStateChange: (ev) => {
+                if (ev.data === window.YT?.PlayerState?.PLAYING && danceSongPlaying) {
+                  // Pause HTML5 synth fallback cleanly once genuine YouTube audio starts
+                  if (stageAudio && !stageAudio.paused && stageAudio.src?.startsWith("blob:")) {
+                    try { stageAudio.pause(); } catch {}
+                  }
+                } else if (ev.data === window.YT?.PlayerState?.ENDED && danceSongPlaying) {
+                  ev.target.seekTo?.(0);
+                  ev.target.playVideo?.();
+                }
+              },
+              onError: () => {
+                stopDanceYtPlayer();
+              },
+            },
+          });
+        } else if (typeof ytPlayer.loadVideoById === "function") {
+          ytPlayer.loadVideoById({ videoId: youtubeId });
+        }
+      } catch {}
+    };
+
+    if (window.YT?.Player) {
+      bootPlayer();
+    } else if (!ytApiLoading) {
+      ytApiLoading = true;
+      const prevReady = window.onYouTubeIframeAPIReady;
+      window.onYouTubeIframeAPIReady = () => {
+        prevReady?.();
+        bootPlayer();
+      };
+      const tag = document.createElement("script");
+      tag.src = "https://www.youtube.com/iframe_api";
+      tag.async = true;
+      tag.onerror = () => { ytApiLoading = false; };
+      document.head.appendChild(tag);
+    }
+  }
+
   function stopStageAudio() {
     if (audioFadeInterval) {
       clearInterval(audioFadeInterval);
       audioFadeInterval = null;
     }
+    stopDanceYtPlayer();
     if (stageAudio) {
       stageAudio.onended = null;
       try {
@@ -797,6 +984,7 @@ export function build(root) {
     snowfall.setVisible(isS1);
     if (isS1) snowfall.setColor(0xffffff);
     pinkSnowfall.setVisible(stageNum >= 7);
+    stage7HeartShower.setVisible(stageNum >= 7);
     stage1Clouds.setVisible(isS1 || stageNum === 2 || stageNum === 3);
     stage1Doves.setVisible(isS1);
     stage1Flowers.setVisible(isS1);
@@ -857,15 +1045,40 @@ export function build(root) {
     btn.style.display = show ? "inline-flex" : "none";
   }
 
-  // ---------- Stage 8 Context-Only Couple Dance & Party DJ Panel ----------
+  // ---------- Stage 8 Context-Only Couple Dance Panel ----------
   function selectDanceSong(idx, isRemote = false) {
     const songs = ANNIVERSARY_MEDIA?.partyDanceSongs || [];
     if (!songs.length) return;
     selectedDanceSongIdx = ((idx % songs.length) + songs.length) % songs.length;
-    const track = songs[selectedDanceSongIdx];
-    danceSongPlaying = true;
+    const targetIdx = selectedDanceSongIdx;
+    const track = songs[targetIdx];
+
+    // 1. Start synth immediately (zero dead air) + clear prior YT/audio
     playTrackUrl(track.url, { loop: true });
+    danceSongPlaying = true;
     updateDancePanelUI();
+
+    // 2. Prefer downloaded local assets/music/dance/*.mp3/.m4a via zero-404 server resolver
+    if (track.localBase && typeof fetch === "function") {
+      fetch(`/api/resolve-audio?base=${encodeURIComponent(track.localBase)}`)
+        .then((r) => (r.ok && (r.headers.get("content-type") || "").includes("json") ? r.json() : null))
+        .then((data) => {
+          if (!danceSongPlaying || selectedDanceSongIdx !== targetIdx) return;
+          if (data?.url) {
+            playTrackUrl(window.location.origin + data.url, { loop: true });
+            danceSongPlaying = true;
+          } else if (track.youtubeId && !navigator.webdriver) {
+            startDanceYtFallback(track.youtubeId, targetIdx);
+          }
+        })
+        .catch(() => {
+          if (track.youtubeId && !navigator.webdriver && danceSongPlaying && selectedDanceSongIdx === targetIdx) {
+            startDanceYtFallback(track.youtubeId, targetIdx);
+          }
+        });
+    } else if (track.youtubeId && !navigator.webdriver) {
+      startDanceYtFallback(track.youtubeId, targetIdx);
+    }
 
     if (!isRemote && typeof window.broadcastRPC === "function") {
       window.broadcastRPC({
@@ -879,12 +1092,14 @@ export function build(root) {
   function startDanceStep(stepId, isRemote = false) {
     revealStage8(true);
     if (cakeCutsceneActive) return;
+    // Strict loop-until-stop: require clicking Stop before starting a different step
+    if (danceChoreographer.isActive()) return;
     const step = danceChoreographer.startStep(stepId);
     window.setCelebrationPOV?.(false);
     if (typeof window !== "undefined") {
       window.__celebrationCutsceneLock = true;
     }
-    // Start a party song automatically if nothing is playing on Stage 8 yet
+    // Start a dance floor song automatically if nothing is playing on Stage 8 yet
     if (!danceSongPlaying && ANNIVERSARY_MEDIA?.partyDanceSongs?.length) {
       selectDanceSong(selectedDanceSongIdx, isRemote);
     }
@@ -941,7 +1156,7 @@ export function build(root) {
 
       panel.innerHTML = `
         <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(255,182,217,0.28);padding-bottom:6px;">
-          <span style="font-weight:800;font-size:0.86rem;color:#ffb6d9;">💃 Couple Dance & Party DJ</span>
+          <span style="font-weight:800;font-size:0.86rem;color:#ffb6d9;">💃 Romantic & Western Dance Floor</span>
           <span id="dance-active-badge" style="font-size:0.7rem;color:#93c5fd;font-weight:700;">On Dance Floor</span>
         </div>
         <div id="dance-active-step-bar" style="display:none;align-items:center;justify-content:space-between;gap:8px;background:rgba(255,64,129,0.22);border:1px solid #ff80ab;border-radius:12px;padding:6px 10px;">
@@ -950,11 +1165,11 @@ export function build(root) {
         </div>
         <div id="dance-panel-controls" style="display:flex;flex-direction:column;gap:8px;">
           <div>
-            <div style="font-weight:700;font-size:0.74rem;color:#f3d6ff;margin-bottom:4px;">🎧 Party Song Selector (<span id="dance-current-song-title">${songs[0]?.title || "Party Mix"}</span>)</div>
+            <div style="font-weight:700;font-size:0.74rem;color:#f3d6ff;margin-bottom:4px;">🎵 Dance Floor Song (<span id="dance-current-song-title">${songs[0]?.title || "Dance Mix"}</span>)</div>
             <div style="display:grid;grid-template-columns:1fr;gap:4px;max-height:112px;overflow-y:auto;">${songButtonsHtml}</div>
           </div>
           <div>
-            <div style="font-weight:700;font-size:0.74rem;color:#ffb6d9;margin-bottom:4px;">✨ 10 Couple Dance Cutscenes</div>
+            <div style="font-weight:700;font-size:0.74rem;color:#ffb6d9;margin-bottom:4px;">✨ 10 Couple Dance Cutscenes (Loops Until ⏹ Stop)</div>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;max-height:145px;overflow-y:auto;">${stepsHtml}</div>
           </div>
         </div>
@@ -1155,15 +1370,28 @@ export function build(root) {
       // 3. Stage-specific atmosphere
       updateAtmosphereForStage(stageNum);
 
-      // 4. Endless Sky Cracker Show above this hall
+      // 4. Endless Multi-Spaced Sky Cracker Show centered closer in CURRENT hall sky (Left, Center, Right)
       stopCrackerLoop();
-      const skyPos = { x: 0, y: 13.5, z: hall.hallCenterZ - 26 };
-      launchStageSkyCracker(root, hall.cfg, skyPos, activeEffects);
+      const burstPositions = [
+        { x: 0, y: 12.2, z: hall.hallCenterZ - 3.5 },
+        { x: -10.5, y: 11.4, z: hall.hallCenterZ - 1.0 },
+        { x: 10.5, y: 11.4, z: hall.hallCenterZ - 1.0 },
+      ];
+      let burstWaveIdx = 0;
+      const spawnSpacedWave = () => {
+        const pos = burstPositions[burstWaveIdx % burstPositions.length];
+        burstWaveIdx++;
+        launchStageSkyCracker(root, hall.cfg, pos, activeEffects);
+      };
+      // Fire immediate wide salvo on entry, then alternate spaced bursts seamlessly
+      launchStageSkyCracker(root, hall.cfg, burstPositions[0], activeEffects);
+      launchStageSkyCracker(root, hall.cfg, burstPositions[1], activeEffects);
+      launchStageSkyCracker(root, hall.cfg, burstPositions[2], activeEffects);
       crackerLoopTimer = setInterval(() => {
         if (currentStage === stageNum && root.visible) {
-          launchStageSkyCracker(root, hall.cfg, skyPos, activeEffects);
+          spawnSpacedWave();
         }
-      }, 3400);
+      }, 2200);
     } else if (stageNum === 7) {
       // Stage 7 Grand Anniversary Finale!
       // 1. Stop Stage 6 audio & start Stage 7 Cake Audio (assets/music/cake cutting) continuously!
@@ -1188,18 +1416,25 @@ export function build(root) {
         activeEffects,
       );
 
-      // 3. Continuous Baby Pink Crystalline Snowfall (#ffb6d9)
+      // 3. Continuous Baby Pink Crystalline Snowfall (#ffb6d9) + Stage 7 Cafe Love Hearts Shower
       updateAtmosphereForStage(7);
 
-      // 4. Grand Colorful Sky Cracker Show ("happy 2nd anniversary to myh better half one and only one Trapti !")
+      // 4. Grand Colorful Sky Cracker Show across the entire Stage 7 Cafe Sky!
       stopCrackerLoop();
-      const finaleSkyPos = { x: 0, y: 15.5, z: -178 };
-      launchStage7FinaleCracker(root, finaleSkyPos, activeEffects);
+      const s7Positions = [
+        { x: 0, y: 13.0, z: -158 },
+        { x: -11.5, y: 12.2, z: -162 },
+        { x: 11.5, y: 12.2, z: -162 },
+      ];
+      s7Positions.forEach((p) => launchStage7FinaleCracker(root, p, activeEffects));
+      let s7Wave = 0;
       crackerLoopTimer = setInterval(() => {
         if (currentStage === 7 && root.visible && !soulmatesUnlocked) {
-          launchStage7FinaleCracker(root, finaleSkyPos, activeEffects);
+          const p = s7Positions[s7Wave % s7Positions.length];
+          s7Wave++;
+          launchStage7FinaleCracker(root, p, activeEffects);
         }
-      }, 2600);
+      }, 1900);
 
       // 5. After ~7 seconds showcase: auto-stop crackers, equip Soulmates sashes, glide in Anniversary Cake -> Slideshow + Cut Button!
       clearStage7Timer();
@@ -1400,6 +1635,7 @@ export function build(root) {
     stage1Flowers.update(dt, elapsed);
     stage4HeartRain.update(dt, elapsed);
     stage5HeartSnow.update(dt, elapsed);
+    stage7HeartShower.update(dt, elapsed);
     grandCake.update(elapsed);
     skySlideshow.update(dt, elapsed);
     stage8Floor.update(dt, elapsed);

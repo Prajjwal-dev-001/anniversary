@@ -15,16 +15,16 @@ import {
 } from "./world-opFD36TP.js";
 
 export const DANCE_STEPS = [
-  { id: "waltz", name: "1. Slow Romantic Waltz", duration: 10, icon: "💃" },
-  { id: "spin_dip", name: "2. Classic Bollywood Spin & Dip", duration: 10, icon: "🌀" },
-  { id: "forehead_sway", name: "3. Forehead-to-Forehead Sway", duration: 10, icon: "🥰" },
-  { id: "bhangra", name: "4. Desi Party Bhangra Groove", duration: 10, icon: "🥁" },
-  { id: "side_step", name: "5. Hand-in-Hand Side Step", duration: 9, icon: "🤝" },
-  { id: "back_hug", name: "6. Back-Hug Slow Rock", duration: 10, icon: "🫂" },
-  { id: "tango", name: "7. Tango Passion Glide", duration: 10, icon: "🌹" },
-  { id: "jump_clap", name: "8. Cute Playful Jump & Clap", duration: 9, icon: "👏" },
-  { id: "hero_lift", name: "9. Hero Lift & Spin", duration: 11, icon: "✨" },
-  { id: "finale_dip", name: "10. Grand Finale Couple Dip & Heart Burst", duration: 12, icon: "💖" },
+  { id: "waltz", name: "1. Slow Romantic Waltz", duration: 9, icon: "💃" },
+  { id: "bachata", name: "2. Sensual Bachata Sway", duration: 8, icon: "🌹" },
+  { id: "ballroom_dip", name: "3. Ballroom Spin & Low Dip", duration: 10, icon: "🌀" },
+  { id: "forehead_slow", name: "4. Forehead-to-Forehead Slow Dance", duration: 8, icon: "🥰" },
+  { id: "moonlight_tango", name: "5. Moonlight Tango Glide", duration: 9, icon: "🌙" },
+  { id: "back_hug_sway", name: "6. Back-Hug Romantic Sway", duration: 8, icon: "🫂" },
+  { id: "twirl_embrace", name: "7. Under-Arm Twirl & Embrace", duration: 9, icon: "✨" },
+  { id: "starlight_lift", name: "8. Starlight Lift & Spin", duration: 10, icon: "🌟" },
+  { id: "cheek_sway", name: "9. Cheek-to-Cheek Acoustic Sway", duration: 8, icon: "🎶" },
+  { id: "finale_dip", name: "10. Grand Finale Dip & Heart Shower", duration: 10, icon: "💖" },
 ];
 
 function createDanceBanner(title, subtitle, width = 9.5, height = 2.2) {
@@ -129,18 +129,18 @@ export function createStage8DanceStage(root, zCenter = -186) {
   spotBlue.position.set(4, 6.0, zCenter);
   stageGroup.add(spotPink, spotBlue);
 
-  // Backstage Party DJ Console & Banner
+  // Backstage Party Music Console & Banner (No "DJ" text)
   const djZ = zCenter - 9.2;
-  b.box(0, 0.95, djZ, 5.2, 1.5, 1.4, 0x2c123f);
-  b.box(0, 1.75, djZ, 5.4, 0.14, 1.55, 0xf7c6c7);
+  b.box(0, 0.95, djZ, 5.6, 1.5, 1.5, 0x2c123f);
+  b.box(0, 1.75, djZ, 5.8, 0.14, 1.65, 0xf7c6c7);
   const eqBars = [];
   for (let i = 0; i < 8; i++) {
-    const bar = b.box(-1.75 + i * 0.5, 1.0, djZ + 0.74, 0.3, 0.85, 0.08, tileColors[i % 4]);
+    const bar = b.box(-1.75 + i * 0.5, 1.0, djZ + 0.78, 0.3, 0.85, 0.08, tileColors[i % 4]);
     eqBars.push(bar);
   }
   const banner = createDanceBanner(
     "💃 STAGE 8 • COUPLE DANCE FLOOR 🕺",
-    "Pick Any Party Song & Dance Together Forever 💖",
+    "Pick Your Song & Dance Together Forever 💖",
     10.4,
     2.4,
   );
@@ -183,7 +183,7 @@ export function createStage8DanceStage(root, zCenter = -186) {
 }
 
 // ----------------------------------------------------------------------------
-// 10 Distinct Full-Couple Animated Dance Cutscenes (9–12s each)
+// 10 Western & Romantic Couple Dance Steps (Strict Loop-Until-Stop Behavior)
 // ----------------------------------------------------------------------------
 function resetAvatarPose(av) {
   if (!av) return;
@@ -199,17 +199,16 @@ export function createDanceChoreographer({
   zCenter = -186,
   getCoupleAvatars,
   onBurst,
-  onStepFinish,
 }) {
   let activeStep = null;
   let elapsed = 0;
-  let burstFired = false;
+  let lastBurstCycle = -1;
 
   function startStep(stepId) {
     const step = DANCE_STEPS.find((s) => s.id === stepId) || DANCE_STEPS[0];
     activeStep = step;
     elapsed = 0;
-    burstFired = false;
+    lastBurstCycle = -1;
     return step;
   }
 
@@ -218,8 +217,11 @@ export function createDanceChoreographer({
     const { boy, girl } = getCoupleAvatars();
     resetAvatarPose(boy);
     resetAvatarPose(girl);
+    if (boy) boy.group.position.y = 0;
+    if (girl) girl.group.position.y = 0;
     activeStep = null;
     elapsed = 0;
+    lastBurstCycle = -1;
     if (typeof window !== "undefined") {
       window.__celebrationCameraOverride = null;
     }
@@ -229,7 +231,8 @@ export function createDanceChoreographer({
     if (!activeStep) return false;
     elapsed += dt;
     const dur = activeStep.duration;
-    const p = Math.min(1, elapsed / dur);
+    const cycleIdx = Math.floor(elapsed / dur);
+    const p = (elapsed % dur) / dur; // Loops seamlessly forever until Stop is clicked!
     const { boy, girl } = getCoupleAvatars();
 
     if (!boy || !girl) {
@@ -237,18 +240,16 @@ export function createDanceChoreographer({
       return false;
     }
 
-    // Default baseline
     resetAvatarPose(boy);
     resetAvatarPose(girl);
-    const baseY = 0.36; // Standing cleanly atop dance floor surface
-
+    const baseY = 0.36;
     const id = activeStep.id;
-    const beat = elapsed * 4.5;
+    const beat = elapsed * 4.0;
 
     if (id === "waltz") {
-      // 1. Slow Romantic Waltz: circular glide holding waist & extended hand
-      const ang = elapsed * 0.65;
-      const rad = 1.8;
+      // 1. Slow Romantic Waltz
+      const ang = elapsed * 0.6;
+      const rad = 1.75;
       const cx = Math.sin(ang) * rad;
       const cz = zCenter + Math.cos(ang) * rad;
       const dir = ang + Math.PI / 2;
@@ -259,7 +260,6 @@ export function createDanceChoreographer({
       girl.group.position.set(cx + dx, baseY + Math.abs(Math.sin(beat * 0.6)) * 0.06, cz + dz);
       boy.group.rotation.y = dir;
       girl.group.rotation.y = dir + Math.PI;
-
       boy.arms[0].rotation.set(0.75, 0.35, -0.35);
       boy.arms[1].rotation.set(0.65, -0.5, 0.45);
       girl.arms[0].rotation.set(0.75, 0.35, -0.35);
@@ -268,35 +268,48 @@ export function createDanceChoreographer({
       boy.legs[1].rotation.x = -Math.sin(beat * 0.6) * 0.25;
       girl.legs[0].rotation.x = -Math.sin(beat * 0.6) * 0.25;
       girl.legs[1].rotation.x = Math.sin(beat * 0.6) * 0.25;
-    } else if (id === "spin_dip") {
-      // 2. Classic Bollywood Spin & Dip
-      if (p < 0.62) {
-        const sp = p / 0.62;
-        const spread = Math.sin(sp * Math.PI) * 1.1 + 0.5;
-        boy.group.position.set(-0.7, baseY, zCenter);
+    } else if (id === "bachata") {
+      // 2. Sensual Bachata Sway (rhythmic side-to-side hip & close hold)
+      const slide = Math.sin(elapsed * 2.3) * 1.4;
+      const hip = Math.sin(elapsed * 4.6) * 0.14;
+      boy.group.position.set(slide - 0.3, baseY, zCenter);
+      girl.group.position.set(slide + 0.3, baseY, zCenter);
+      boy.group.rotation.y = Math.PI / 2;
+      girl.group.rotation.y = -Math.PI / 2;
+      boy.pose.rotation.z = hip * 0.5;
+      girl.pose.rotation.z = -hip;
+      boy.arms[0].rotation.set(0.85, 0.4, -0.3);
+      boy.arms[1].rotation.set(0.85, -0.4, 0.3);
+      girl.arms[0].rotation.set(0.95, 0.35, -0.25);
+      girl.arms[1].rotation.set(0.95, -0.35, 0.25);
+      boy.legs[0].rotation.z = hip * 1.3;
+      girl.legs[1].rotation.z = -hip * 1.3;
+    } else if (id === "ballroom_dip") {
+      // 3. Ballroom Spin & Low Dip
+      if (p < 0.6) {
+        const sp = p / 0.6;
+        const spread = Math.sin(sp * Math.PI) * 1.15 + 0.48;
+        boy.group.position.set(-0.68, baseY, zCenter);
         boy.group.rotation.y = Math.PI / 2;
-        boy.arms[1].rotation.set(1.1, 0, -0.4);
-
-        girl.group.position.set(-0.7 + spread, baseY, zCenter);
-        girl.group.rotation.y = sp * Math.PI * 5 - Math.PI / 2;
-        girl.arms[0].rotation.set(1.1, 0, 0.5);
-        girl.arms[1].rotation.set(0.3, 0, 0.6);
+        boy.arms[1].rotation.set(1.15, 0, -0.4);
+        girl.group.position.set(-0.68 + spread, baseY, zCenter);
+        girl.group.rotation.y = sp * Math.PI * 4 - Math.PI / 2;
+        girl.arms[0].rotation.set(1.1, 0, 0.45);
+        girl.arms[1].rotation.set(0.35, 0, 0.6);
       } else {
-        // Low romantic dip
-        const dp = Math.sin(((p - 0.62) / 0.38) * Math.PI);
+        const dp = Math.sin(((p - 0.6) / 0.4) * Math.PI);
         boy.group.position.set(-0.32, baseY, zCenter);
         boy.group.rotation.y = Math.PI / 2;
         boy.pose.rotation.x = 0.22 * dp;
-        boy.arms[0].rotation.set(0.85, 0.4, -0.3);
-        boy.arms[1].rotation.set(0.85, -0.4, 0.3);
-
+        boy.arms[0].rotation.set(0.9, 0.4, -0.3);
+        boy.arms[1].rotation.set(0.9, -0.4, 0.3);
         girl.group.position.set(0.28, baseY - 0.14 * dp, zCenter);
         girl.group.rotation.y = -Math.PI / 2;
-        girl.pose.rotation.x = -0.58 * dp;
+        girl.pose.rotation.x = -0.62 * dp;
         girl.arms[0].rotation.set(0.95, 0.2, -0.2);
       }
-    } else if (id === "forehead_sway") {
-      // 3. Forehead-to-Forehead Intimate Sway
+    } else if (id === "forehead_slow") {
+      // 4. Forehead-to-Forehead Slow Dance
       const sway = Math.sin(elapsed * 1.6) * 0.12;
       boy.group.position.set(-0.26, baseY, zCenter + sway);
       girl.group.position.set(0.26, baseY, zCenter + sway);
@@ -306,40 +319,28 @@ export function createDanceChoreographer({
       girl.pose.rotation.x = 0.14;
       boy.pose.rotation.z = sway * 0.6;
       girl.pose.rotation.z = -sway * 0.6;
-      boy.arms[0].rotation.set(0.6, 0.45, -0.3);
-      boy.arms[1].rotation.set(0.6, -0.45, 0.3);
-      girl.arms[0].rotation.set(0.6, 0.45, -0.3);
-      girl.arms[1].rotation.set(0.6, -0.45, 0.3);
-    } else if (id === "bhangra") {
-      // 4. Desi Party Bhangra Groove (energetic shoulder bounces, raised hands, jumps)
-      const hop = Math.abs(Math.sin(elapsed * 7.2)) * 0.32;
-      const armPump = Math.sin(elapsed * 7.2) * 0.45;
-      boy.group.position.set(-0.75, baseY + hop, zCenter);
-      girl.group.position.set(0.75, baseY + hop, zCenter);
-      boy.group.rotation.y = 0.2;
-      girl.group.rotation.y = -0.2;
-      [boy, girl].forEach((av) => {
-        av.arms[0].rotation.set(2.4 + armPump, 0, -0.45);
-        av.arms[1].rotation.set(2.4 - armPump, 0, 0.45);
-        av.legs[0].rotation.x = Math.sin(elapsed * 7.2) * 0.55;
-        av.legs[1].rotation.x = -Math.sin(elapsed * 7.2) * 0.55;
-      });
-    } else if (id === "side_step") {
-      // 5. Hand-in-Hand Side Step
-      const slideX = Math.sin(elapsed * 2.4) * 2.2;
-      const stepBob = Math.abs(Math.sin(elapsed * 4.8)) * 0.12;
-      boy.group.position.set(slideX - 0.36, baseY + stepBob, zCenter);
-      girl.group.position.set(slideX + 0.36, baseY + stepBob, zCenter);
-      boy.group.rotation.y = 0;
-      girl.group.rotation.y = 0;
-      boy.arms[1].rotation.set(0.45, 0, -0.55);
-      girl.arms[0].rotation.set(0.45, 0, 0.55);
-      boy.arms[0].rotation.set(0.3, 0, -0.35 + Math.sin(elapsed * 4.8) * 0.2);
-      girl.arms[1].rotation.set(0.3, 0, 0.35 - Math.sin(elapsed * 4.8) * 0.2);
-      boy.legs[0].rotation.z = Math.sin(elapsed * 4.8) * 0.25;
-      girl.legs[1].rotation.z = -Math.sin(elapsed * 4.8) * 0.25;
-    } else if (id === "back_hug") {
-      // 6. Back-Hug Slow Rock
+      boy.arms[0].rotation.set(0.65, 0.45, -0.3);
+      boy.arms[1].rotation.set(0.65, -0.45, 0.3);
+      girl.arms[0].rotation.set(0.65, 0.45, -0.3);
+      girl.arms[1].rotation.set(0.65, -0.45, 0.3);
+    } else if (id === "moonlight_tango") {
+      // 5. Moonlight Tango Glide
+      const glideX = Math.sin(elapsed * 1.9) * 2.5;
+      const tilt = Math.cos(elapsed * 1.9) * 0.22;
+      boy.group.position.set(glideX - 0.32, baseY, zCenter);
+      girl.group.position.set(glideX + 0.32, baseY, zCenter);
+      boy.group.rotation.y = Math.PI / 2;
+      girl.group.rotation.y = -Math.PI / 2;
+      boy.pose.rotation.z = tilt;
+      girl.pose.rotation.z = -tilt;
+      boy.arms[0].rotation.set(1.25, 0.15, -0.5);
+      boy.arms[1].rotation.set(0.75, -0.4, 0.3);
+      girl.arms[1].rotation.set(1.25, -0.15, 0.5);
+      girl.arms[0].rotation.set(0.75, 0.4, -0.3);
+      boy.legs[0].rotation.x = Math.sin(elapsed * 3.8) * 0.42;
+      girl.legs[1].rotation.x = -Math.sin(elapsed * 3.8) * 0.42;
+    } else if (id === "back_hug_sway") {
+      // 6. Back-Hug Romantic Sway
       const rock = Math.sin(elapsed * 1.8) * 0.1;
       girl.group.position.set(0, baseY, zCenter + 0.22);
       boy.group.position.set(0, baseY, zCenter - 0.18);
@@ -351,38 +352,33 @@ export function createDanceChoreographer({
       boy.arms[1].rotation.set(0.85, -0.45, 0.45);
       girl.arms[0].rotation.set(0.35, 0.2, 0.2);
       girl.arms[1].rotation.set(0.35, -0.2, -0.2);
-    } else if (id === "tango") {
-      // 7. Tango Passion Glide
-      const glideX = Math.sin(elapsed * 2.0) * 2.5;
-      const tilt = Math.cos(elapsed * 2.0) * 0.22;
-      boy.group.position.set(glideX - 0.32, baseY, zCenter);
-      girl.group.position.set(glideX + 0.32, baseY, zCenter);
-      boy.group.rotation.y = Math.PI / 2;
-      girl.group.rotation.y = -Math.PI / 2;
-      boy.pose.rotation.z = tilt;
-      girl.pose.rotation.z = -tilt;
-      boy.arms[0].rotation.set(1.2, 0.15, -0.5);
-      boy.arms[1].rotation.set(0.7, -0.4, 0.3);
-      girl.arms[1].rotation.set(1.2, -0.15, 0.5);
-      girl.arms[0].rotation.set(0.7, 0.4, -0.3);
-      boy.legs[0].rotation.x = Math.sin(elapsed * 4) * 0.4;
-      girl.legs[1].rotation.x = -Math.sin(elapsed * 4) * 0.4;
-    } else if (id === "jump_clap") {
-      // 8. Cute Playful Jump & Clap
-      const hop = Math.abs(Math.sin(elapsed * 5.2)) * 0.38;
-      const clap = Math.sin(elapsed * 10.4) * 0.35;
-      const spinPhase = p > 0.7 ? ((p - 0.7) / 0.3) * Math.PI * 2 : 0;
-      boy.group.position.set(-0.55, baseY + hop, zCenter);
-      girl.group.position.set(0.55, baseY + hop, zCenter);
-      boy.group.rotation.y = Math.PI / 2 + spinPhase;
-      girl.group.rotation.y = -Math.PI / 2 - spinPhase;
-      [boy, girl].forEach((av) => {
-        av.arms[0].rotation.set(1.2, 0.55 + clap, -0.2);
-        av.arms[1].rotation.set(1.2, -0.55 - clap, 0.2);
-      });
-    } else if (id === "hero_lift") {
-      // 9. Hero Lift & Spin under spotlights
-      const spinAng = elapsed * 2.2;
+    } else if (id === "twirl_embrace") {
+      // 7. Under-Arm Twirl & Embrace
+      if (p < 0.52) {
+        const tp = p / 0.52;
+        const arc = Math.sin(tp * Math.PI);
+        boy.group.position.set(-0.55, baseY, zCenter);
+        boy.group.rotation.y = Math.PI / 2;
+        boy.arms[1].rotation.set(2.15, 0, -0.25);
+        girl.group.position.set(0.45 + arc * 0.9, baseY, zCenter);
+        girl.group.rotation.y = tp * Math.PI * 2 - Math.PI / 2;
+        girl.arms[0].rotation.set(2.1, 0, 0.25);
+      } else {
+        const ep = Math.sin(((p - 0.52) / 0.48) * Math.PI);
+        boy.group.position.set(-0.28, baseY, zCenter);
+        girl.group.position.set(0.28, baseY, zCenter);
+        boy.group.rotation.y = Math.PI / 2;
+        girl.group.rotation.y = -Math.PI / 2;
+        boy.pose.rotation.z = Math.sin(elapsed * 2) * 0.08 * ep;
+        girl.pose.rotation.z = Math.sin(elapsed * 2) * 0.08 * ep;
+        boy.arms[0].rotation.set(0.85, 0.5, -0.35);
+        boy.arms[1].rotation.set(0.85, -0.5, 0.35);
+        girl.arms[0].rotation.set(0.85, 0.5, -0.35);
+        girl.arms[1].rotation.set(0.85, -0.5, 0.35);
+      }
+    } else if (id === "starlight_lift") {
+      // 8. Starlight Lift & Spin
+      const spinAng = elapsed * 2.1;
       const liftArc = Math.sin(p * Math.PI);
       const liftY = liftArc * 0.85;
       boy.group.position.set(0, baseY, zCenter);
@@ -396,16 +392,32 @@ export function createDanceChoreographer({
       girl.group.rotation.y = spinAng + Math.PI;
       girl.arms[0].rotation.set(0.3, 0, -1.1 * liftArc);
       girl.arms[1].rotation.set(0.3, 0, 1.1 * liftArc);
+    } else if (id === "cheek_sway") {
+      // 9. Cheek-to-Cheek Acoustic Sway
+      const circleAng = elapsed * 0.35;
+      const sw = Math.sin(elapsed * 2.2) * 0.09;
+      boy.group.position.set(-0.22, baseY, zCenter);
+      girl.group.position.set(0.22, baseY, zCenter);
+      boy.group.rotation.y = Math.PI / 2 + sw * 0.5 + circleAng * 0.2;
+      girl.group.rotation.y = -Math.PI / 2 + sw * 0.5 + circleAng * 0.2;
+      boy.pose.rotation.x = 0.08;
+      girl.pose.rotation.x = 0.08;
+      boy.pose.rotation.z = sw;
+      girl.pose.rotation.z = -sw;
+      boy.arms[0].rotation.set(0.95, 0.45, -0.4);
+      boy.arms[1].rotation.set(0.75, -0.4, 0.35);
+      girl.arms[0].rotation.set(0.95, 0.45, -0.4);
+      girl.arms[1].rotation.set(0.75, -0.4, 0.35);
     } else if (id === "finale_dip") {
-      // 10. Grand Finale Couple Dip & Heart Burst
-      if (p < 0.45) {
-        const sp = p / 0.45;
+      // 10. Grand Finale Dip & Heart Shower
+      if (p < 0.42) {
+        const sp = p / 0.42;
         boy.group.position.set(-0.45, baseY, zCenter);
         boy.group.rotation.y = sp * Math.PI * 2 + Math.PI / 2;
         girl.group.position.set(0.45, baseY, zCenter);
         girl.group.rotation.y = -sp * Math.PI * 2 - Math.PI / 2;
       } else {
-        const dp = Math.min(1, (p - 0.45) / 0.3);
+        const dp = Math.sin(((p - 0.42) / 0.58) * Math.PI);
         boy.group.position.set(-0.3, baseY, zCenter);
         boy.group.rotation.y = Math.PI / 2;
         boy.pose.rotation.x = 0.25 * dp;
@@ -418,8 +430,8 @@ export function createDanceChoreographer({
         girl.arms[0].rotation.set(1.4, 0, -0.4);
         girl.arms[1].rotation.set(1.4, 0, 0.4);
 
-        if (!burstFired) {
-          burstFired = true;
+        if (lastBurstCycle !== cycleIdx) {
+          lastBurstCycle = cycleIdx;
           onBurst?.();
         }
       }
@@ -427,7 +439,7 @@ export function createDanceChoreographer({
 
     // Orbiting 3rd-person cinematic camera framing the couple
     if (typeof window !== "undefined") {
-      const camAng = elapsed * 0.38;
+      const camAng = elapsed * 0.36;
       const camR = 5.4;
       window.__celebrationCameraOverride = {
         pos: [Math.sin(camAng) * camR, 2.75, zCenter + Math.cos(camAng) * camR],
@@ -435,12 +447,7 @@ export function createDanceChoreographer({
       };
     }
 
-    if (elapsed >= dur) {
-      const finishedStep = activeStep;
-      stop();
-      onStepFinish?.(finishedStep);
-      return false;
-    }
+    // Strict Loop-Until-Stop: keep running continuously until user clicks ⏹ Stop!
     return true;
   }
 

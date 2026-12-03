@@ -14,6 +14,7 @@ import {
   n as PlaneGeometry,
   M as MeshBasicMaterial,
   D as DoubleSide,
+  r as LinearFilter,
 } from "./world-opFD36TP.js";
 
 /**
@@ -80,7 +81,7 @@ export const STAGE_CONFIGS = [
     stage: 6,
     title: "the art of trusting and bond of love",
     crackerText: "the art of trusting and bond of love",
-    shape: "trust_hug",
+    shape: "symmetrical_heart",
     palette: [0x60a5fa, 0xffb6d9, 0xf43f5e],
     sashColors: [0x3b82f6, 0x60a5fa, 0xffb6d9, 0xff80ab, 0xef4444],
     sparkle: true,
@@ -89,117 +90,72 @@ export const STAGE_CONFIGS = [
 ];
 
 // ----------------------------------------------------------------------------
-// Parametric 3D Particle Offset Generators for Each Stage Cracker Silhouette
+// Delicate Radial Sparkle Dot Texture (Replaces Ugly Blocky Square Points)
 // ----------------------------------------------------------------------------
-function generateSilhouetteOffsets(shape, count = 340) {
+let cachedSparkleDotTex = null;
+export function getSparkleDotTexture() {
+  if (cachedSparkleDotTex) return cachedSparkleDotTex;
+  const cvs = document.createElement("canvas");
+  cvs.width = 64;
+  cvs.height = 64;
+  const ctx = cvs.getContext("2d");
+  ctx.clearRect(0, 0, 64, 64);
+
+  const rg = ctx.createRadialGradient(32, 32, 1, 32, 32, 30);
+  rg.addColorStop(0.0, "rgba(255, 255, 255, 1.0)");
+  rg.addColorStop(0.28, "rgba(255, 240, 250, 0.85)");
+  rg.addColorStop(0.65, "rgba(255, 190, 230, 0.25)");
+  rg.addColorStop(1.0, "rgba(255, 255, 255, 0.0)");
+  ctx.fillStyle = rg;
+  ctx.fillRect(0, 0, 64, 64);
+
+  // Subtle 4-point star glint
+  ctx.fillStyle = "rgba(255, 255, 255, 0.9)";
+  ctx.beginPath();
+  ctx.ellipse(32, 32, 22, 2.2, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.ellipse(32, 32, 2.2, 22, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  cachedSparkleDotTex = new CanvasTexture(cvs);
+  cachedSparkleDotTex.colorSpace = SRGBColorSpace;
+  cachedSparkleDotTex.minFilter = LinearFilter;
+  cachedSparkleDotTex.generateMipmaps = false;
+  cachedSparkleDotTex.needsUpdate = true;
+  return cachedSparkleDotTex;
+}
+
+// ----------------------------------------------------------------------------
+// Delicate Surrounding Sparkle Ring / Halo Generator (No Coarse Blocky Outlines)
+// ----------------------------------------------------------------------------
+function generateDelicateSparkles(shape, count = 170) {
   const pts = [];
-  const pushPoint = (x, y, z = (Math.random() - 0.5) * 1.4) => {
-    pts.push({ x, y, z });
-  };
-
-  if (shape === "opposite" || shape === "one_sided" || shape === "mutual_gaze") {
-    // Two person silhouettes framed inside a subtle cosmic arc
-    const personCount = Math.floor(count * 0.35);
-    const arcCount = count - personCount * 2;
-    const drawFigure = (cx, dir) => {
-      for (let i = 0; i < personCount; i++) {
-        const u = i / personCount;
-        if (u < 0.32) {
-          // Head
-          const a = (u / 0.32) * Math.PI * 2;
-          pushPoint(cx + Math.cos(a) * 1.15, 3.8 + Math.sin(a) * 1.15);
-        } else if (u < 0.72) {
-          // Torso
-          const t = (u - 0.32) / 0.4;
-          pushPoint(
-            cx + (Math.random() - 0.5) * 1.7 + dir * 0.15,
-            2.5 - t * 3.4,
-          );
-        } else {
-          // Legs / stance
-          const t = (u - 0.72) / 0.28;
-          const leg = i % 2 === 0 ? -0.55 : 0.55;
-          pushPoint(cx + leg + dir * t * 0.3, -0.9 - t * 2.6);
-        }
-      }
-    };
-
-    if (shape === "opposite") {
-      drawFigure(-3.4, -1);
-      drawFigure(3.4, 1);
-    } else if (shape === "one_sided") {
-      drawFigure(-3.2, 1);
-      drawFigure(3.2, 1);
+  for (let i = 0; i < count; i++) {
+    const t = (i / count) * Math.PI * 2;
+    const layer = i % 3;
+    const zJitter = (Math.random() - 0.5) * 0.9;
+    if (shape === "symmetrical_heart" || shape === "mutual_gaze" || shape === "one_sided") {
+      // Soft glowing delicate heart constellation shimmer behind emblem
+      const hx = Math.sin(t) ** 3;
+      const hy =
+        (13 * Math.cos(t) -
+          5 * Math.cos(2 * t) -
+          2 * Math.cos(3 * t) -
+          Math.cos(4 * t)) /
+        16;
+      const scale = 4.6 + layer * 1.45;
+      pts.push({ x: hx * scale * 1.12, y: hy * scale + 0.55, z: zJitter });
     } else {
-      drawFigure(-2.4, 1);
-      drawFigure(2.4, -1);
+      // Delicate radial floral firework twinkle crown
+      const petal = 1 + 0.16 * Math.sin(t * 8);
+      const r = (4.2 + layer * 1.55) * petal;
+      pts.push({
+        x: Math.cos(t) * r * 1.25,
+        y: Math.sin(t) * r * 0.8 + 0.4,
+        z: zJitter,
+      });
     }
-
-    // Outer halo ring / heart shimmer
-    for (let i = 0; i < arcCount; i++) {
-      const a = (i / arcCount) * Math.PI * 2;
-      if (shape === "mutual_gaze") {
-        const hx = Math.sin(a) ** 3;
-        const hy =
-          (13 * Math.cos(a) -
-            5 * Math.cos(2 * a) -
-            2 * Math.cos(3 * a) -
-            Math.cos(4 * a)) /
-          16;
-        pushPoint(hx * 9.5, hy * 8.5 + 1.0);
-      } else {
-        pushPoint(Math.cos(a) * 9.5, Math.sin(a) * 6.5 + 0.5);
-      }
-    }
-    return pts;
-  }
-
-  if (shape === "handshake") {
-    // Clasped handshake arc + radiating friendly burst
-    const armPts = Math.floor(count * 0.55);
-    for (let i = 0; i < armPts; i++) {
-      const t = i / armPts;
-      if (t < 0.45) {
-        const k = t / 0.45;
-        pushPoint(-8.5 + k * 7.8, -1.0 + Math.sin(k * Math.PI) * 1.6);
-      } else if (t < 0.9) {
-        const k = (t - 0.45) / 0.45;
-        pushPoint(8.5 - k * 7.8, -1.0 + Math.sin(k * Math.PI) * 1.6);
-      } else {
-        const a = Math.random() * Math.PI * 2;
-        pushPoint(Math.cos(a) * 2.2, Math.sin(a) * 1.6);
-      }
-    }
-    for (let i = armPts; i < count; i++) {
-      const a = ((i - armPts) / (count - armPts)) * Math.PI * 2;
-      const r = 6.8 + (i % 3) * 1.2;
-      pushPoint(Math.cos(a) * r, Math.sin(a) * r * 0.72);
-    }
-    return pts;
-  }
-
-  // "hug" or "trust_hug": warm interlocking embrace inside a glowing heart ring
-  const hugPts = Math.floor(count * 0.55);
-  for (let i = 0; i < hugPts; i++) {
-    const a = (i / hugPts) * Math.PI * 2;
-    if (i % 2 === 0) {
-      // Left-leaning figure + curved embracing arm
-      pushPoint(-1.1 + Math.cos(a) * 1.5, 0.8 + Math.sin(a) * 3.4);
-    } else {
-      // Right-leaning figure + curved embracing arm
-      pushPoint(1.1 + Math.cos(a) * 1.5, 0.8 + Math.sin(a) * 3.4);
-    }
-  }
-  for (let i = hugPts; i < count; i++) {
-    const t = ((i - hugPts) / (count - hugPts)) * Math.PI * 2;
-    const hx = Math.sin(t) ** 3;
-    const hy =
-      (13 * Math.cos(t) -
-        5 * Math.cos(2 * t) -
-        2 * Math.cos(3 * t) -
-        Math.cos(4 * t)) /
-      16;
-    pushPoint(hx * 9.2, hy * 8.2 + 0.6);
   }
   return pts;
 }
@@ -348,13 +304,38 @@ function getStageCrackerSpriteTexture(cfg) {
     drawCanvasFigure(ctx, 672, 212, -1, rightCol, true);
 
     // Surrounding warm heart outline
-    ctx.strokeStyle = cfg.stage === 6 ? "#ff4d6d" : "#a7f3d0";
+    ctx.strokeStyle = "#a7f3d0";
     ctx.lineWidth = 6;
     ctx.beginPath();
     ctx.moveTo(640, 285);
     ctx.bezierCurveTo(500, 190, 535, 95, 640, 150);
     ctx.bezierCurveTo(745, 95, 780, 190, 640, 285);
     ctx.stroke();
+  } else if (cfg.shape === "symmetrical_heart") {
+    // Stage 6: Clean Symmetrical Glowing Heart Artwork
+    ctx.shadowColor = "#ff4d6d";
+    ctx.shadowBlur = 32;
+    const hg = ctx.createRadialGradient(640, 185, 18, 640, 195, 115);
+    hg.addColorStop(0, "#ffe4f2");
+    hg.addColorStop(0.55, "#ff69b4");
+    hg.addColorStop(1, "#e11d48");
+    ctx.fillStyle = hg;
+    ctx.beginPath();
+    ctx.moveTo(640, 282);
+    ctx.bezierCurveTo(490, 190, 520, 72, 640, 138);
+    ctx.bezierCurveTo(760, 72, 790, 190, 640, 282);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.strokeStyle = "#93c5fd";
+    ctx.lineWidth = 5;
+    ctx.stroke();
+
+    // Inner twin sparkles
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "34px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("✨ 💖 ✨", 640, 196);
   } else if (cfg.shape === "one_sided") {
     // Stage 4: Boy looking lovingly toward Girl while Girl looks opposite direction
     ctx.shadowColor = "#ff4d6d";
@@ -381,37 +362,63 @@ function getStageCrackerSpriteTexture(cfg) {
   }
   ctx.restore();
 
-  // Clean normal-font glowing text underneath silhouette
+  // Dark High-Contrast Rounded Pill Backing + Crisp Bold Text inside every cracker
   ctx.save();
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.font = "400 50px 'Segoe UI', system-ui, -apple-system, sans-serif";
-  ctx.shadowColor =
+  const label = cfg.crackerText;
+  ctx.font = "bold 48px 'Segoe UI', system-ui, -apple-system, sans-serif";
+  const textMetrics = ctx.measureText(label);
+  const pillW = Math.min(1160, Math.max(460, textMetrics.width + 110));
+  const pillH = 90;
+  const pillX = 640 - pillW / 2;
+  const pillY = 412 - pillH / 2;
+  const accentBorder =
     cfg.stage === 4 || cfg.stage === 5
-      ? "#ff2a55"
+      ? "#ff4d6d"
       : cfg.stage === 2 || cfg.stage === 3
         ? "#4ade80"
         : cfg.stage === 6
-          ? "#ff80ab"
-          : "#ffffff";
-  ctx.shadowBlur = 24;
+          ? "#93c5fd"
+          : "#e0f2fe";
+
+  ctx.shadowColor = "rgba(0, 0, 0, 0.85)";
+  ctx.shadowBlur = 22;
+  ctx.fillStyle = "rgba(14, 4, 24, 0.9)";
+  ctx.beginPath();
+  if (ctx.roundRect) {
+    ctx.roundRect(pillX, pillY, pillW, pillH, 45);
+  } else {
+    ctx.rect(pillX, pillY, pillW, pillH);
+  }
+  ctx.fill();
+  ctx.shadowBlur = 14;
+  ctx.shadowColor = accentBorder;
+  ctx.strokeStyle = accentBorder;
+  ctx.lineWidth = 4;
+  ctx.stroke();
+
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.shadowColor = accentBorder;
+  ctx.shadowBlur = 16;
   ctx.fillStyle = "#ffffff";
-  ctx.fillText(cfg.crackerText, 640, 410, 1180);
+  ctx.fillText(label, 640, 412, 1100);
   ctx.restore();
 
   const tex = new CanvasTexture(cvs);
   tex.colorSpace = SRGBColorSpace;
+  tex.minFilter = LinearFilter;
+  tex.generateMipmaps = false;
   tex.needsUpdate = true;
   spriteTexCache.set(cfg.stage, tex);
   return tex;
 }
 
 /**
- * Spawns a single parametric 3D sky cracker burst + crisp silhouette/text sprite
- * that expands, drifts gently, fades out, and cleans up GPU resources.
+ * Spawns delicate twinkling circular sparkles + crisp centered CanvasTexture firework
+ * (zero coarse square pixel outlines).
  */
 export function launchStageSkyCracker(scene, cfg, worldPos, activeEffectsList) {
-  const offsets = generateSilhouetteOffsets(cfg.shape, 340);
+  const offsets = generateDelicateSparkles(cfg.shape, 170);
   const count = offsets.length;
   const positions = new Float32Array(count * 3);
   const colors = new Float32Array(count * 3);
@@ -432,10 +439,12 @@ export function launchStageSkyCracker(scene, cfg, worldPos, activeEffectsList) {
   geom.setAttribute("color", new Float32BufferAttribute(colors, 3));
 
   const pMat = new PointsMaterial({
-    size: 0.72,
+    size: 0.34,
+    map: getSparkleDotTexture(),
+    alphaTest: 0.01,
     vertexColors: true,
     transparent: true,
-    opacity: 1,
+    opacity: 0.95,
     blending: AdditiveBlending,
     depthWrite: false,
     toneMapped: false,
@@ -454,7 +463,7 @@ export function launchStageSkyCracker(scene, cfg, worldPos, activeEffectsList) {
     toneMapped: false,
   });
   const sprite = new Sprite(sMat);
-  sprite.position.set(worldPos.x, worldPos.y + 0.5, worldPos.z);
+  sprite.position.set(worldPos.x, worldPos.y + 0.3, worldPos.z);
   sprite.scale.set(1.0, 0.44, 1);
   sprite.renderOrder = 10;
   scene.add(sprite);
@@ -477,7 +486,7 @@ export function launchStageSkyCracker(scene, cfg, worldPos, activeEffectsList) {
         }
         posAttr.needsUpdate = true;
 
-        const wScale = 2.0 + ease * 14.5;
+        const wScale = 2.2 + ease * 11.2;
         sprite.scale.set(wScale, wScale * 0.4375, 1);
         sMat.opacity = Math.min(1, age / 0.25);
       } else {

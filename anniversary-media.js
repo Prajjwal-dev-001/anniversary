@@ -245,83 +245,90 @@ function createLoveCardImageUrl({
 }
 
 // ----------------------------------------------------------------------------
-// Stage Songs (6 entries: Stage 1 through Stage 6)
-// Replace any string below with your own MP3/WAV URL (e.g. "/voices/stage1.mp3")
+// Custom Stage Audio Tracks (assets/music/*) with .mp3/.wav/.m4a/.ogg Auto-Resolver
 // ----------------------------------------------------------------------------
-export const stageSongs = [
-  // Stage 1: Welcome & Winter-Light Promise
-  createSynthWavBlobUrl({
-    notes: [329.63, 392.0, 440.0, 523.25, 493.88, 392.0, 329.63, 293.66],
-    tempoBpm: 92,
-    durationSec: 12,
-    waveform: "warm",
-    bassFreq: 130.81,
-  }),
-  // Stage 2: Sweet Memories Walk
-  createSynthWavBlobUrl({
-    notes: [293.66, 349.23, 440.0, 523.25, 440.0, 392.0, 349.23, 329.63],
-    tempoBpm: 96,
-    durationSec: 12,
-    waveform: "warm",
-    bassFreq: 146.83,
-  }),
-  // Stage 3: Starlight Whisper
-  createSynthWavBlobUrl({
-    notes: [261.63, 329.63, 392.0, 493.88, 523.25, 493.88, 392.0, 329.63],
-    tempoBpm: 88,
-    durationSec: 12,
-    waveform: "celebration",
-    bassFreq: 130.81,
-  }),
-  // Stage 4: Rose-Gold Waltz
-  createSynthWavBlobUrl({
-    notes: [349.23, 440.0, 523.25, 587.33, 523.25, 440.0, 392.0, 349.23],
-    tempoBpm: 100,
-    durationSec: 12,
-    waveform: "warm",
-    bassFreq: 174.61,
-  }),
-  // Stage 5: Heartbeat Serenade
-  createSynthWavBlobUrl({
-    notes: [392.0, 493.88, 587.33, 659.25, 587.33, 493.88, 440.0, 392.0],
-    tempoBpm: 98,
-    durationSec: 12,
-    waveform: "celebration",
-    bassFreq: 196.0,
-  }),
-  // Stage 6: Grand Anniversary Finale Build-Up
-  createSynthWavBlobUrl({
-    notes: [329.63, 415.3, 493.88, 659.25, 587.33, 493.88, 440.0, 392.0],
-    tempoBpm: 108,
-    durationSec: 14,
-    waveform: "celebration",
-    bassFreq: 164.81,
-  }),
+export const CUSTOM_STAGE_AUDIO_BASES = [
+  "assets/music/how we met",   // Stage 1: how we met
+  "assets/music/initial time", // Stage 2: initial time spend
+  "assets/music/each other",   // Stage 3: for eachother
+  "assets/music/fallen for u", // Stage 4: how i fallen for uh
+  "assets/music/proposal",     // Stage 5: the day of proposal
+  "assets/music/trust",        // Stage 6: the art of trusting and bond of love
 ];
 
-// ----------------------------------------------------------------------------
-// Cake Cutting Song (Plays during the Anniversary Cake Cutting Cutscene)
-// ----------------------------------------------------------------------------
-export const cakeCuttingSong = createSynthWavBlobUrl({
-  notes: [
-    392.0, 392.0, 440.0, 392.0, 523.25, 493.88,
-    392.0, 392.0, 440.0, 392.0, 587.33, 523.25,
-    392.0, 783.99, 659.25, 523.25, 493.88, 440.0,
-    698.46, 698.46, 659.25, 523.25, 587.33, 523.25,
-  ],
-  tempoBpm: 112,
-  durationSec: 16,
-  waveform: "celebration",
-  bassFreq: 130.81,
-});
+export const CUSTOM_CAKE_AUDIO_BASE = "assets/music/cake cutting";
+
+const AUDIO_EXT_CANDIDATES = [".m4a", ".mp3", ".wav", ".ogg"];
+const resolvedAudioCache = new Map();
+
+function toAbsoluteUrl(relPath) {
+  if (typeof window !== "undefined" && window.location?.origin) {
+    return window.location.origin + relPath;
+  }
+  return relPath;
+}
+
+export async function resolveStageAudioUrl(basePath, fallbackUrl = "") {
+  if (!basePath) return fallbackUrl;
+  if (resolvedAudioCache.has(basePath)) {
+    return resolvedAudioCache.get(basePath);
+  }
+  const cleanBase = basePath.replace(/^\/+/, "");
+  const defaultUrl = toAbsoluteUrl("/" + encodeURI(cleanBase + ".m4a"));
+
+  if (typeof fetch !== "function") {
+    resolvedAudioCache.set(basePath, defaultUrl);
+    return defaultUrl;
+  }
+
+  // 1. Prefer server-side zero-404 resolver when running Node dev server
+  try {
+    const apiRes = await fetch(`/api/resolve-audio?base=${encodeURIComponent(cleanBase)}`);
+    const ct = apiRes.headers.get("content-type") || "";
+    if (apiRes.ok && ct.includes("application/json")) {
+      const data = await apiRes.json();
+      if (data?.url) {
+        const abs = toAbsoluteUrl(data.url);
+        resolvedAudioCache.set(basePath, abs);
+        return abs;
+      }
+    }
+  } catch {}
+
+  // 2. Static-host fallback (.m4a, .mp3, .wav, .ogg) for Vercel / static hosting
+  for (const ext of AUDIO_EXT_CANDIDATES) {
+    const candidateUrl = toAbsoluteUrl("/" + encodeURI(cleanBase + ext));
+    try {
+      const headRes = await fetch(candidateUrl, { method: "HEAD" });
+      if (headRes.ok) {
+        resolvedAudioCache.set(basePath, candidateUrl);
+        return candidateUrl;
+      }
+    } catch {}
+  }
+
+  resolvedAudioCache.set(basePath, fallbackUrl || defaultUrl);
+  return fallbackUrl || defaultUrl;
+}
+
+export const stageSongs = CUSTOM_STAGE_AUDIO_BASES.map(
+  (b) => toAbsoluteUrl("/" + encodeURI(b + ".m4a")),
+);
 
 // ----------------------------------------------------------------------------
-// Party Dance Songs (5 tracks with titles for Celebration Party DJ Booth)
+// Cake Cutting Song (Plays continuously in Stage 7 Cake Area & Cutscene)
+// ----------------------------------------------------------------------------
+export let cakeCuttingSong = toAbsoluteUrl(
+  "/" + encodeURI(CUSTOM_CAKE_AUDIO_BASE + ".m4a"),
+);
+
+// ----------------------------------------------------------------------------
+// Party Dance Songs (5 tracks with titles for Celebration Stage 8 Music Panel)
 // ----------------------------------------------------------------------------
 export const partyDanceSongs = [
   {
     title: "1. Baby Pink Moonlight (Anniversary Mix)",
-    artist: "Iglu & Uglu DJ",
+    artist: "Iglu & Uglu Music",
     url: createSynthWavBlobUrl({
       notes: [329.63, 392.0, 493.88, 523.25, 659.25, 523.25, 493.88, 392.0],
       tempoBpm: 120,
@@ -332,7 +339,7 @@ export const partyDanceSongs = [
   },
   {
     title: "2. Two Months Together (Starlight Groove)",
-    artist: "Iglu & Uglu DJ",
+    artist: "Iglu & Uglu Music",
     url: createSynthWavBlobUrl({
       notes: [293.66, 392.0, 440.0, 587.33, 523.25, 440.0, 392.0, 329.63],
       tempoBpm: 124,
@@ -343,7 +350,7 @@ export const partyDanceSongs = [
   },
   {
     title: "3. Rose-Gold Slow Dance",
-    artist: "Iglu & Uglu DJ",
+    artist: "Iglu & Uglu Music",
     url: createSynthWavBlobUrl({
       notes: [261.63, 329.63, 392.0, 440.0, 392.0, 329.63, 293.66, 261.63],
       tempoBpm: 94,
@@ -354,7 +361,7 @@ export const partyDanceSongs = [
   },
   {
     title: "4. Lavender Confetti Night",
-    artist: "Iglu & Uglu DJ",
+    artist: "Iglu & Uglu Music",
     url: createSynthWavBlobUrl({
       notes: [349.23, 440.0, 523.25, 659.25, 587.33, 523.25, 440.0, 349.23],
       tempoBpm: 126,
@@ -365,7 +372,7 @@ export const partyDanceSongs = [
   },
   {
     title: "5. Forever Us (Pawrtyy Encore)",
-    artist: "Iglu & Uglu DJ",
+    artist: "Iglu & Uglu Music",
     url: createSynthWavBlobUrl({
       notes: [392.0, 493.88, 587.33, 783.99, 659.25, 587.33, 493.88, 392.0],
       tempoBpm: 128,
@@ -452,10 +459,25 @@ export const ANNIVERSARY_MEDIA = {
   cakeCuttingSong,
   partyDanceSongs,
   slideshowPhotos,
+  resolveStageAudioUrl,
+  CUSTOM_STAGE_AUDIO_BASES,
+  CUSTOM_CAKE_AUDIO_BASE,
 };
 
 if (typeof window !== "undefined") {
   window.ANNIVERSARY_MEDIA = ANNIVERSARY_MEDIA;
+  // Auto-resolve custom extensions (.m4a, .mp3, .wav, .ogg) in background
+  CUSTOM_STAGE_AUDIO_BASES.forEach((base, i) => {
+    resolveStageAudioUrl(base, stageSongs[i]).then((url) => {
+      if (url) stageSongs[i] = url;
+    });
+  });
+  resolveStageAudioUrl(CUSTOM_CAKE_AUDIO_BASE, cakeCuttingSong).then((url) => {
+    if (url) {
+      cakeCuttingSong = url;
+      ANNIVERSARY_MEDIA.cakeCuttingSong = url;
+    }
+  });
 }
 
 export default ANNIVERSARY_MEDIA;

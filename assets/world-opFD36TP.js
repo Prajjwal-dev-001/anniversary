@@ -25544,30 +25544,57 @@ function hp(i) {
   const a = gr(e);
   return (Io.set(i, a.geometry), a.geometry);
 }
-function fp(i = "man", t = 5541765, e = "kurta") {
+function fp(i = "man", t = 5541765, e = "varsity_jeans_boy") {
   const n = new Xe(),
     r = new Xe();
   n.add(r);
   const s = ["mother", "suhani", "girl"].includes(i),
     a = i === "beggar",
     isPinkLehenga = e === "pink_lehenga",
-    isLehenga = e === "lehenga" || isPinkLehenga,
-    isSaree = e === "saree",
-    isJeansKurti = e === "jeans_kurti",
-    isSherwani = e === "sherwani",
-    isCasual = e === "casual",
-    o = s || isLehenga || isSaree,
+    isPastelKurti = e === "pastel_kurti_jeans",
+    isHoodieGirl = e === "hoodie_cargo_girl",
+    isCropDenim = e === "crop_denim_girl",
+    isLavenderCoord = e === "lavender_coord_girl",
+    isVarsityBoy = e === "varsity_jeans_boy",
+    isHoodieBoy = e === "hoodie_cargo_boy",
+    isOvershirtBoy = e === "pastel_overshirt_boy",
+    isBlackJacketBoy = e === "black_date_jacket_boy",
+    isGenZJeans =
+      isPastelKurti ||
+      isHoodieGirl ||
+      isCropDenim ||
+      isVarsityBoy ||
+      isHoodieBoy ||
+      isOvershirtBoy ||
+      isBlackJacketBoy,
+    o = isPinkLehenga || isLavenderCoord || e === "lehenga",
     l = [];
   a && (r.position.y = -0.48);
-  const c = isPinkLehenga
-      ? 16756941
-      : isSaree
-        ? 12720219
-        : i === "suhani"
-          ? 3772041
-          : t,
-    uColor = isJeansKurti ? 16770273 : isSherwani ? 2039583 : c,
-    u = dr(r, 0, 1.04, 0, 0.255, 0.31, 0.78, uColor);
+
+  const torsoColorMap = {
+    pink_lehenga: 0xffb0cd,
+    pastel_kurti_jeans: 0xffd1e6,
+    hoodie_cargo_girl: 0xe9d5ff,
+    crop_denim_girl: 0xff9ebc,
+    lavender_coord_girl: 0xd8b4f8,
+    varsity_jeans_boy: 0x1e293b,
+    hoodie_cargo_boy: 0x334155,
+    pastel_overshirt_boy: 0x93c5fd,
+    black_date_jacket_boy: 0x18181b,
+  };
+  const sleeveColorMap = {
+    varsity_jeans_boy: 0xf8fafc,
+    crop_denim_girl: 0xf6c39f,
+    pastel_overshirt_boy: 0xbfdbfe,
+  };
+
+  const c = torsoColorMap[e] ?? (i === "suhani" ? 3772041 : t);
+  const sleeveColor = sleeveColorMap[e] ?? c;
+  const torsoWidth = isHoodieGirl || isHoodieBoy ? 0.66 : isVarsityBoy || isOvershirtBoy ? 0.62 : 0.56;
+  const u = dr(r, 0, isCropDenim ? 1.12 : 1.04, 0, 0.255, 0.31, torsoWidth, uOrCropHeight());
+  function uOrCropHeight() {
+    return isCropDenim ? 0.52 : isHoodieGirl || isHoodieBoy ? 0.82 : 0.78;
+  }
   if (i === "suhani") {
     if (!ds) {
       const v = new wo().load("/art/material-fabric.webp");
@@ -25580,52 +25607,55 @@ function fp(i = "man", t = 5541765, e = "kurta") {
   r.add(h);
 
   if (isPinkLehenga) {
-    // 1. Pretty Baby-Pink Lehenga Set: flared skirt with golden gota-patti border + matching dupatta
-    dr(h, 0, 0.52, 0, 0.38, 0.6, 0.74, 16756941);
-    un(h, 0, 0.22, 0, 0.8, 0.06, 0.8, 16241776);
-    const v = un(h, 0.16, 1.05, 0.26, 0.18, 0.95, 0.05, 16766439);
+    // 1. Girl: Pretty Baby Pink Dress (flared pastel pink skirt + pearl/gold accents)
+    dr(h, 0, 0.52, 0, 0.38, 0.6, 0.74, 0xffb0cd);
+    un(h, 0, 0.22, 0, 0.8, 0.06, 0.8, 0xf7c6c7);
+    const v = un(h, 0.16, 1.05, 0.26, 0.18, 0.95, 0.05, 0xffe4f0);
     v.rotation.z = -0.15;
-    for (const m of [-0.19, 0, 0.19]) fe(h, m, 1.34, 0.18, 0.021, 16241776);
-    un(h, 0, 0.31, 0.04, 0.61, 0.045, 0.52, 16241776);
-  } else if (isSaree) {
-    // 2. Elegant Festive Saree: pleated pallu, silk body & gold zari border
-    dr(h, 0, 0.52, 0, 0.29, 0.4, 0.76, 12720219);
-    un(h, 0, 0.18, 0, 0.62, 0.05, 0.62, 16241776);
-    const v = un(h, -0.06, 1.04, 0.26, 0.22, 0.9, 0.045, 16241776);
-    v.rotation.z = 0.18;
-    for (const m of [-0.15, 0, 0.15]) fe(h, m, 1.32, 0.19, 0.02, 16766720);
-  } else if (isJeansKurti) {
-    // 3. Trendy Baggy Jeans & Short Kurti Set
-    dr(h, 0, 0.68, 0, 0.28, 0.31, 0.45, 16770273);
-    for (const v of [0.96, 1.12]) fe(h, 0, v, 0.29, 0.016, 16747677);
-  } else if (o) {
-    dr(
-      h,
-      0,
-      0.59,
-      0,
-      0.29,
-      e === "lehenga" ? 0.51 : i === "girl" || i === "suhani" ? 0.33 : 0.42,
-      0.68,
-      c,
-    );
-    const v = un(
-      h,
-      0.15,
-      1.04,
-      0.26,
-      0.16,
-      0.88,
-      0.045,
-      i === "suhani" ? 13139601 : 14923620,
-    );
-    v.rotation.z = -0.12;
-    for (const m of [-0.19, 0, 0.19]) fe(h, m, 1.34, 0.18, 0.021, 15054428);
-    un(h, 0, 0.31, 0.04, 0.61, 0.045, 0.52, 15187048);
+    for (const m of [-0.19, 0, 0.19]) fe(h, m, 1.34, 0.18, 0.022, 0xfff5fb);
+    un(h, 0, 0.31, 0.04, 0.61, 0.045, 0.52, 0xf7c6c7);
+  } else if (isPastelKurti) {
+    // 2. Girl: Cute Pastel Short Kurti & Jeans
+    dr(h, 0, 0.7, 0, 0.28, 0.32, 0.44, 0xffd1e6);
+    un(h, 0, 1.06, 0.16, 0.06, 0.38, 0.025, 0xffffff);
+    for (const m of [0.96, 1.14]) fe(h, 0, m, 0.26, 0.018, 0xff80ab);
+  } else if (isHoodieGirl || isHoodieBoy) {
+    // 3 (Girl) / 2 (Boy): Oversized Gen-Z Hoodie (hood collar + kangaroo front pocket)
+    const accent = isHoodieGirl ? 0xc084fc : 0x64748b;
+    un(h, 0, 1.44, -0.16, 0.38, 0.18, 0.18, c);
+    un(h, 0, 0.84, 0.17, 0.34, 0.18, 0.04, accent);
+    un(h, 0, 0.68, 0, 0.6, 0.08, 0.36, accent);
+    for (const sx of [-0.08, 0.08]) un(h, sx, 1.24, 0.17, 0.018, 0.18, 0.02, 0xffffff);
+  } else if (isCropDenim) {
+    // 4. Girl: Aesthetic Crop Top & Wide-Leg Denim (midriff + high-waist denim band)
+    un(h, 0, 0.82, 0, 0.5, 0.1, 0.29, 0xf6c39f);
+    un(h, 0, 0.72, 0, 0.54, 0.16, 0.32, 0x60a5fa);
+    un(h, 0, 1.26, 0.16, 0.26, 0.06, 0.02, 0xffffff);
+  } else if (isLavenderCoord) {
+    // 5. Girl: Lavender Co-ord Date Set (cropped top + pleated lavender skirt + pearl belt)
+    dr(h, 0, 0.56, 0, 0.34, 0.48, 0.58, 0xd8b4f8);
+    un(h, 0, 0.86, 0, 0.56, 0.06, 0.36, 0xffffff);
+    un(h, 0, 1.08, 0.16, 0.05, 0.32, 0.025, 0xf7c6c7);
+    for (const m of [-0.14, 0, 0.14]) fe(h, m, 1.32, 0.18, 0.02, 0xfff0f7);
+  } else if (isVarsityBoy) {
+    // 1. Boy: Gen-Z Varsity Jacket & Baggy Jeans (cream collar/stripe trim + chest patch)
+    un(h, 0, 1.06, 0.17, 0.04, 0.68, 0.02, 0xf8fafc);
+    un(h, 0.14, 1.22, 0.175, 0.1, 0.1, 0.02, 0xff80ab);
+    un(h, 0, 0.69, 0, 0.58, 0.07, 0.35, 0xf8fafc);
+    un(h, 0, 1.41, 0, 0.36, 0.07, 0.34, 0xf8fafc);
+  } else if (isOvershirtBoy) {
+    // 3. Boy: Pastel Overshirt & White Tee (crisp white tee visible down center front)
+    un(h, 0, 1.06, 0.16, 0.22, 0.7, 0.03, 0xffffff);
+    for (const sx of [-0.19, 0.19]) un(h, sx, 1.06, 0.165, 0.16, 0.72, 0.035, 0x93c5fd);
+    un(h, 0, 1.4, 0, 0.42, 0.07, 0.34, 0xbfdbfe);
+  } else if (isBlackJacketBoy) {
+    // 4. Boy: Classic Black Date Jacket & Denim (white inner tee + silver zip accents)
+    un(h, 0, 1.06, 0.16, 0.18, 0.68, 0.03, 0xffffff);
+    for (const sx of [-0.17, 0.17]) un(h, sx, 1.06, 0.165, 0.17, 0.7, 0.035, 0x18181b);
+    un(h, 0, 1.39, 0, 0.42, 0.08, 0.34, 0x27272a);
+    un(h, 0.13, 1.15, 0.185, 0.06, 0.02, 0.02, 0xd4d4d8);
   } else {
-    un(h, 0, 1.07, 0.271, 0.025, 0.55, 0.015, isSherwani ? 16241776 : 15189132);
-    for (const v of [0.96, 1.12, 1.28])
-      fe(h, 0, v, 0.29, 0.018, isSherwani ? 16241776 : 12821886);
+    un(h, 0, 1.07, 0.271, 0.025, 0.55, 0.015, 15189132);
     if (a)
       for (const [v, m] of [
         [-0.17, 1.15],
@@ -25642,36 +25672,33 @@ function fp(i = "man", t = 5541765, e = "kurta") {
     r.add(d));
   const f = [],
     g = [];
+  const legColor =
+    isPastelKurti || isCropDenim || isVarsityBoy
+      ? 0x4b77be // Classic blue baggy denim
+      : isHoodieGirl
+        ? 0xd6c7b2 // Cream/taupe baggy cargo
+        : isHoodieBoy
+          ? 0x8b7e66 // Olive/khaki streetwear cargo
+          : isOvershirtBoy || isBlackJacketBoy
+            ? 0x1f2937 // Dark indigo relaxed denim
+            : a
+              ? 7828837
+              : s
+                ? 12892053
+                : 13811872;
+  const legW = isGenZJeans ? 0.23 : 0.19;
+  const legD = isGenZJeans ? 0.25 : 0.22;
+  const shoeColor =
+    isBlackJacketBoy ? 0x111827 : isGenZJeans || isLavenderCoord ? 0xffffff : 5325111;
+
   for (const v of [-0.145, 0.145]) {
     const m = new Xe();
     (m.position.set(v, 0.66, 0),
       r.add(m),
-      un(
-        m,
-        0,
-        -0.28,
-        0,
-        isJeansKurti ? 0.22 : 0.19,
-        0.57,
-        isJeansKurti ? 0.24 : 0.22,
-        isJeansKurti || isCasual
-          ? 4020864
-          : a
-            ? 7828837
-            : s
-              ? 12892053
-              : 13811872,
-      ),
-      un(
-        m,
-        0,
-        -0.59,
-        0.065,
-        0.22,
-        0.12,
-        0.36,
-        isJeansKurti ? 16777215 : 5325111,
-      ),
+      un(m, 0, -0.28, 0, legW, 0.57, legD, legColor),
+      (isHoodieGirl || isHoodieBoy) &&
+        un(m, Math.sign(v) * 0.12, -0.24, 0, 0.04, 0.16, 0.14, legColor),
+      un(m, 0, -0.59, 0.065, 0.22, 0.12, 0.36, shoeColor),
       l.push(gr(m).geometry),
       f.push(m),
       a && ((m.rotation.x = -1.1), (m.rotation.z = v < 0 ? -0.5 : 0.5)));
@@ -25680,7 +25707,8 @@ function fp(i = "man", t = 5541765, e = "kurta") {
     const m = new Xe();
     (m.position.set(v, 1.34, 0),
       r.add(m),
-      dr(m, 0, -0.19, 0, 0.09, 0.074, 0.4, c),
+      dr(m, 0, -0.19, 0, 0.09, 0.074, isCropDenim ? 0.22 : 0.4, sleeveColor),
+      isCropDenim && dr(m, 0, -0.34, 0, 0.074, 0.065, 0.18, yr),
       dr(m, 0, -0.43, 0, 0.07, 0.055, 0.21, yr),
       fe(m, 0, -0.57, 0, 0.078, yr),
       l.push(gr(m).geometry),

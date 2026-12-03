@@ -1,89 +1,69 @@
 import { a as t, C as s, F as l } from "./festival-config-DMHGmm_6.js";
-const o = { gender: "boy", outfit: "everyday" },
+const o = { gender: "boy", outfit: "varsity_jeans_boy" },
   r = {
-    everyday: {
-      name: "Roz ka look",
-      price: 0,
-      colour: 3768182,
-      style: "kurta",
-    },
-    // Female Custom 3D Outfits
+    // Girl Trendy Gen-Z & Cute Date Outfits (5)
     pink_lehenga: {
-      name: "Pretty Baby-Pink Lehenga Set",
+      name: "1. Pretty Baby Pink Dress",
       price: 0,
-      colour: 16756941, // 0xffb0cd
+      colour: 16756941, // #ffb0cd
       style: "pink_lehenga",
       gender: "girl",
     },
-    festive_saree: {
-      name: "Elegant Festive Saree",
+    pastel_kurti_jeans: {
+      name: "2. Cute Pastel Short Kurti & Jeans",
       price: 0,
-      colour: 12720219, // 0xc2185b
-      style: "saree",
+      colour: 16765414, // #ffd1e6
+      style: "pastel_kurti_jeans",
       gender: "girl",
     },
-    jeans_kurti: {
-      name: "Trendy Baggy Jeans & Short Kurti",
+    hoodie_cargo_girl: {
+      name: "3. Oversized Gen-Z Hoodie & Baggy Cargo",
       price: 0,
-      colour: 4620980, // 0x4682b4
-      style: "jeans_kurti",
+      colour: 15324671, // #e9d5ff
+      style: "hoodie_cargo_girl",
       gender: "girl",
     },
-    lehenga_rose: {
-      name: "Gulabi lehenga",
+    crop_denim_girl: {
+      name: "4. Aesthetic Crop Top & Wide-Leg Denim",
       price: 0,
-      colour: 14772888,
-      style: "lehenga",
+      colour: 16752316, // #ff9ebc
+      style: "crop_denim_girl",
       gender: "girl",
     },
-    lehenga_lilac: {
-      name: "Lilac lehenga",
+    lavender_coord_girl: {
+      name: "5. Lavender Co-ord Date Set",
       price: 0,
-      colour: 11171274,
-      style: "lehenga",
+      colour: 14202104, // #d8b4f8
+      style: "lavender_coord_girl",
       gender: "girl",
     },
-    // Male Handsome Festive Outfits
-    kurta_royal: {
-      name: "Royal Gold & Black Sherwani",
+    // Boy Trendy Gen-Z & Cute Date Outfits (4)
+    varsity_jeans_boy: {
+      name: "1. Gen-Z Varsity Jacket & Baggy Jeans",
       price: 0,
-      colour: 2039583, // 0x1f1f1f
-      style: "sherwani",
+      colour: 1976635, // #1e293b
+      style: "varsity_jeans_boy",
       gender: "boy",
     },
-    kurta: {
-      name: "Teal festive kurta",
+    hoodie_cargo_boy: {
+      name: "2. Oversized Streetwear Hoodie & Cargos",
       price: 0,
-      colour: 2329734,
-      style: "kurta",
+      colour: 3359061, // #334155
+      style: "hoodie_cargo_boy",
       gender: "boy",
     },
-    kurta_saffron: {
-      name: "Kesari kurta",
+    pastel_overshirt_boy: {
+      name: "3. Pastel Overshirt & White Tee",
       price: 0,
-      colour: 15309880,
-      style: "kurta",
+      colour: 9684477, // #93c5fd
+      style: "pastel_overshirt_boy",
       gender: "boy",
     },
-    kurta_maroon: {
-      name: "Maroon celebration kurta",
+    black_date_jacket_boy: {
+      name: "4. Classic Black Date Jacket & Denim",
       price: 0,
-      colour: 9582926,
-      style: "kurta",
-      gender: "boy",
-    },
-    casual_jeans: {
-      name: "Couple College Casuals",
-      price: 0,
-      colour: 2837630, // 0x2b4c7e
-      style: "casual",
-      gender: "boy",
-    },
-    suit_blue: {
-      name: "Royal blue festive suit",
-      price: 0,
-      colour: 5466822,
-      style: "kurta",
+      colour: 1579035, // #18181b
+      style: "black_date_jacket_boy",
       gender: "boy",
     },
   };
@@ -239,26 +219,18 @@ Object.assign(i.products, {
     stall: 6,
     max: 8,
   },
-  kurta: {
-    name: "Teal celebration kurta",
-    price: 0,
-    description: "Bag se nikaalkar pehno.",
-    stall: 7,
-    max: 1,
-  },
 });
 i.products.rangoli.description =
   "Shuru ke rang: gulabi, haldi aur safed.";
 i.effectPrices = { laddoo: 0, sky: 0, name: 0, ravan: 0 };
 for (const [a, e] of Object.entries(r))
-  a !== "everyday" &&
-    (i.products[a] = {
-      name: e.name,
-      price: 0,
-      description:
-        "Free romantic Anniversary look. Bag ya Almirah se jab chahe badlo.",
-      stall: 7,
-      max: 1,
-    });
+  i.products[a] = {
+    name: e.name,
+    price: 0,
+    description:
+      "Free Gen-Z & Cute Date Anniversary look. Bag ya Almirah se jab chahe badlo.",
+    stall: 7,
+    max: 1,
+  };
 i.friendMusic = { title: "2nd Month Anniversary" };
 export { m as C, o as D, d as F, k as M, r as O, i as a, h as b, n as v };

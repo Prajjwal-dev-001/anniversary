@@ -2,6 +2,7 @@ import {
   a as Mesh,
   n as PlaneGeometry,
   M as MeshBasicMaterial,
+  d as MeshStandardMaterial,
   f as CanvasTexture,
   g as SRGBColorSpace,
   D as DoubleSide,
@@ -22,7 +23,12 @@ import {
   createFallingWhiteFlowers,
   createFallingHearts,
 } from "./stage-atmosphere.js";
-import { ANNIVERSARY_MEDIA } from "../anniversary-media.js";
+import {
+  ANNIVERSARY_MEDIA,
+  CUSTOM_STAGE_AUDIO_BASES,
+  CUSTOM_CAKE_AUDIO_BASE,
+  resolveStageAudioUrl,
+} from "../anniversary-media.js";
 import {
   equipSoulmatesSash,
   createGrandAnniversaryCake,
@@ -104,60 +110,155 @@ function createHeartBalloon(builder, x, y, z, colorHex, height = 1.6) {
   return g;
 }
 
-function createSideDJBooth(root, x, z, cfg) {
+let cachedRedVelvetTex = null;
+function getRedVelvetCurtainTexture() {
+  if (cachedRedVelvetTex) return cachedRedVelvetTex;
+  const cvs = document.createElement("canvas");
+  cvs.width = 512;
+  cvs.height = 512;
+  const ctx = cvs.getContext("2d");
+
+  // Thick, rich pleated Royal Red Velvet folds (10 vertical pleats)
+  ctx.fillStyle = "#5c040e";
+  ctx.fillRect(0, 0, 512, 512);
+  const pleatCount = 10;
+  const pw = 512 / pleatCount;
+  for (let i = 0; i < pleatCount; i++) {
+    const x0 = i * pw;
+    const pg = ctx.createLinearGradient(x0, 0, x0 + pw, 0);
+    pg.addColorStop(0.0, "#3b0208");
+    pg.addColorStop(0.22, "#8f0b1c");
+    pg.addColorStop(0.48, "#c81e30");
+    pg.addColorStop(0.72, "#8f0b1c");
+    pg.addColorStop(1.0, "#360208");
+    ctx.fillStyle = pg;
+    ctx.fillRect(x0, 0, pw + 1, 512);
+  }
+
+  // Subtle vertical velvet lighting sheen
+  const sheen = ctx.createLinearGradient(0, 0, 0, 512);
+  sheen.addColorStop(0, "rgba(255, 220, 220, 0.14)");
+  sheen.addColorStop(0.5, "rgba(0, 0, 0, 0.05)");
+  sheen.addColorStop(1, "rgba(20, 0, 4, 0.3)");
+  ctx.fillStyle = sheen;
+  ctx.fillRect(0, 0, 512, 512);
+
+  // Ornamental gold border braid along the bottom
+  ctx.fillStyle = "#d97706";
+  ctx.fillRect(0, 478, 512, 10);
+  ctx.fillStyle = "#fbbf24";
+  ctx.fillRect(0, 490, 512, 22);
+
+  cachedRedVelvetTex = new CanvasTexture(cvs);
+  cachedRedVelvetTex.colorSpace = SRGBColorSpace;
+  cachedRedVelvetTex.needsUpdate = true;
+  return cachedRedVelvetTex;
+}
+
+// Clean Web Audio Synthesizer for Sash/Confetti Cannon Blast SFX
+let cannonAudioCtx = null;
+function playConfettiCannonSFX() {
+  try {
+    if (typeof window === "undefined") return;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    if (!cannonAudioCtx) cannonAudioCtx = new AC();
+    if (cannonAudioCtx.state === "suspended") {
+      cannonAudioCtx.resume().catch(() => {});
+    }
+    const now = cannonAudioCtx.currentTime;
+
+    // 1. Punchy cannon thump (110Hz -> 38Hz)
+    const osc = cannonAudioCtx.createOscillator();
+    const oscGain = cannonAudioCtx.createGain();
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(120, now);
+    osc.frequency.exponentialRampToValueAtTime(38, now + 0.18);
+    oscGain.gain.setValueAtTime(0.32, now);
+    oscGain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+    osc.connect(oscGain);
+    oscGain.connect(cannonAudioCtx.destination);
+    osc.start(now);
+    osc.stop(now + 0.24);
+
+    // 2. Crisp airburst + sparkling confetti shower noise
+    const bufSize = Math.floor(cannonAudioCtx.sampleRate * 0.45);
+    const noiseBuf = cannonAudioCtx.createBuffer(1, bufSize, cannonAudioCtx.sampleRate);
+    const data = noiseBuf.getChannelData(0);
+    for (let i = 0; i < bufSize; i++) {
+      data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (cannonAudioCtx.sampleRate * 0.14));
+    }
+    const noise = cannonAudioCtx.createBufferSource();
+    noise.buffer = noiseBuf;
+    const filter = cannonAudioCtx.createBiquadFilter();
+    filter.type = "bandpass";
+    filter.frequency.setValueAtTime(1900, now);
+    filter.Q.value = 0.8;
+    const nGain = cannonAudioCtx.createGain();
+    nGain.gain.setValueAtTime(0.28, now);
+    nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.44);
+    noise.connect(filter);
+    filter.connect(nGain);
+    nGain.connect(cannonAudioCtx.destination);
+    noise.start(now);
+  } catch {}
+}
+
+function createSideMusicConsole(root, x, z, cfg) {
   const g = new Group();
   g.position.set(x, 0, z);
   g.rotation.y = -Math.PI / 2; // Face inward toward hall center
   g.userData.dynamic = true;
   const b = createBuilder(g);
 
-  // Stylish Love-Themed DJ Console Desk
-  b.box(0, 0.75, 0, 4.2, 1.5, 1.3, 0x2c123f);
-  b.box(0, 1.54, 0, 4.4, 0.12, 1.45, 0xf7c6c7);
-  b.box(0, 0.85, 0.67, 3.8, 1.0, 0.05, 0x451b5e);
+  // Grand Stylish Love-Themed Music Console Desk (Larger & No "DJ" Text)
+  b.box(0, 0.88, 0, 5.6, 1.75, 1.65, 0x2c123f);
+  b.box(0, 1.8, 0, 5.85, 0.16, 1.8, 0xf7c6c7);
+  b.box(0, 0.95, 0.85, 5.1, 1.2, 0.06, 0x451b5e);
 
-  // Dual Turntables + Mixer
-  b.cylinder(-1.1, 1.63, 0, 0.38, 0.38, 0.06, cfg.djColor);
-  b.cylinder(1.1, 1.63, 0, 0.38, 0.38, 0.06, 0xff80ab);
-  b.box(0, 1.63, 0, 0.85, 0.08, 0.65, 0x1a0b26);
+  // Illuminated Sound Decks & Mixer Panel
+  b.cylinder(-1.45, 1.92, 0, 0.48, 0.48, 0.08, cfg.djColor);
+  b.cylinder(1.45, 1.92, 0, 0.48, 0.48, 0.08, 0xff80ab);
+  b.box(0, 1.92, 0, 1.15, 0.1, 0.8, 0x1a0b26);
 
-  // Speaker Towers Left & Right
-  for (const sx of [-2.75, 2.75]) {
-    b.box(sx, 1.45, -0.1, 1.2, 2.9, 1.1, 0x1e0e2b);
-    b.cylinder(sx, 2.25, 0.46, 0.36, 0.36, 0.08, cfg.djColor);
-    b.cylinder(sx, 1.15, 0.46, 0.44, 0.44, 0.08, 0xff80ab);
+  // Grand Speaker Towers Left & Right
+  for (const sx of [-3.6, 3.6]) {
+    b.box(sx, 1.85, -0.1, 1.5, 3.7, 1.35, 0x1e0e2b);
+    b.cylinder(sx, 2.85, 0.58, 0.46, 0.46, 0.1, cfg.djColor);
+    b.cylinder(sx, 1.4, 0.58, 0.56, 0.56, 0.1, 0xff80ab);
+    b.box(sx, 3.76, -0.1, 1.6, 0.12, 1.45, 0xf7c6c7);
   }
 
-  // Extra rich decor for Stage 5 Proposal DJ setup
+  // Extra rich decor for Stage 5 Proposal setup
   if (cfg.stage === 5) {
-    for (const ax of [-2.9, 2.9]) {
-      b.cylinder(ax, 2.4, -0.8, 0.12, 0.14, 4.8, 0xffb6d9);
-      b.sphere(ax, 4.8, -0.8, 0.25, 0xff2a55);
+    for (const ax of [-3.8, 3.8]) {
+      b.cylinder(ax, 2.7, -0.9, 0.14, 0.16, 5.4, 0xffb6d9);
+      b.sphere(ax, 5.4, -0.9, 0.3, 0xff2a55);
     }
-    b.box(0, 4.8, -0.8, 6.2, 0.24, 0.24, 0xff80ab);
+    b.box(0, 5.4, -0.9, 7.9, 0.28, 0.28, 0xff80ab);
   }
 
-  // DJ Sign Banner
+  // Stage Console Signboard (ONLY Stage Name, NO "DJ" text!)
   const sign = createGlowBannerMesh(
-    `🎧 DJ STAGE ${cfg.stage}`,
-    cfg.title,
-    4.6,
-    1.15,
+    `Stage ${cfg.stage} • ${cfg.title}`,
+    "2nd Month Anniversary Celebration 💖",
+    6.2,
+    1.55,
     "#" + cfg.djColor.toString(16).padStart(6, "0"),
   );
-  sign.position.set(0, 3.35, -0.5);
+  sign.position.set(0, 4.15, -0.55);
   g.add(sign);
 
-  // 6 Animated Equalizer Bars on Console Front
+  // 8 Larger Animated Equalizer Bars on Console Front
   const eqBars = [];
-  for (let i = 0; i < 6; i++) {
+  for (let i = 0; i < 8; i++) {
     const bar = b.box(
-      -1.25 + i * 0.5,
-      0.85,
-      0.72,
-      0.28,
-      0.8,
-      0.08,
+      -2.1 + i * 0.6,
+      0.95,
+      0.92,
+      0.34,
+      1.05,
+      0.09,
       i % 2 === 0 ? cfg.djColor : 0xff80ab,
     );
     bar.userData.dynamic = true;
@@ -165,8 +266,8 @@ function createSideDJBooth(root, x, z, cfg) {
   }
 
   // Warm Spotlight
-  const spot = new PointLight(cfg.djColor, 1.8, 16, 1.4);
-  spot.position.set(0, 4.2, 1.8);
+  const spot = new PointLight(cfg.djColor, 2.2, 20, 1.3);
+  spot.position.set(0, 4.8, 2.0);
   g.add(spot);
 
   root.add(g);
@@ -177,29 +278,35 @@ function createStageCurtainHall(root, builder, cfg, curtainZ, hallCenterZ) {
   const { box, sphere, cylinder } = builder;
   const stageNum = cfg.stage;
 
-  // Hall Floor & Pastel Carpet Dance Pad
+  // Hall Floor & Pastel Carpet Pad
   box(0, -0.02, hallCenterZ, 26, 0.08, 25, 0x321c47, false, "tile");
   box(0, 0.04, hallCenterZ, 13.5, 0.05, 19, 0x4b245e);
   box(0, 0.07, hallCenterZ, 10.5, 0.04, 15.5, 0xffdfec);
 
   // Love-Themed Archway Pillars at Curtain Entrance (z = curtainZ)
   for (const px of [-4.6, 4.6]) {
-    box(px, 2.5, curtainZ, 0.72, 5.0, 0.72, 0xf2d5e5, true);
-    box(px, 5.1, curtainZ, 1.0, 0.35, 1.0, 0xf7c6c7);
-    sphere(px, 5.55, curtainZ, 0.3, cfg.djColor);
-    builder.light(px, 4.7, curtainZ + 0.3, 0xffb6d9);
+    box(px, 2.6, curtainZ, 0.78, 5.2, 0.78, 0xf2d5e5, true);
+    box(px, 5.25, curtainZ, 1.05, 0.35, 1.05, 0xf7c6c7);
+    sphere(px, 5.7, curtainZ, 0.32, cfg.djColor);
+    builder.light(px, 4.8, curtainZ + 0.3, 0xffb6d9);
   }
-  box(0, 5.05, curtainZ, 10.0, 0.52, 0.85, 0xd8b4f8);
+  box(0, 5.2, curtainZ, 10.0, 0.54, 0.88, 0xd8b4f8);
 
-  // Glowing Entrance Arch Sign: "Stage 1" .. "Stage 6"
+  // Solid Opaque Flanking Wing Partitions so stages stay 100% separated front & back
+  for (const wx of [-9.9, 9.9]) {
+    box(wx, 2.75, curtainZ, 9.8, 5.5, 0.46, 0x4a040d, true);
+    box(wx, 5.55, curtainZ, 9.9, 0.2, 0.56, 0xd97706);
+  }
+
+  // Glowing Entrance Arch Sign: "Stage 1" .. "Stage 7"
   const archSign = createGlowBannerMesh(
     `Stage ${stageNum}`,
     cfg.title,
-    7.4,
-    1.8,
+    7.6,
+    1.85,
     "#" + cfg.djColor.toString(16).padStart(6, "0"),
   );
-  archSign.position.set(0, 6.25, curtainZ);
+  archSign.position.set(0, 6.45, curtainZ);
   root.add(archSign);
 
   // Side Cannon Towers flanking the entrance just inside the curtain
@@ -208,26 +315,33 @@ function createStageCurtainHall(root, builder, cfg, curtainZ, hallCenterZ) {
     sphere(cx, 1.7, curtainZ - 3.5, 0.36, cfg.djColor);
   }
 
-  // Rolling Velvet Curtain Veil (rolls down smoothly when stage is revealed)
+  // Solid Opaque Pleated Royal Red Velvet Curtain (opacity: 1.0, transparent: false)
   const curtainGroup = new Group();
-  curtainGroup.position.set(0, 4.75, curtainZ);
+  curtainGroup.position.set(0, 5.0, curtainZ);
   curtainGroup.userData.dynamic = true;
 
-  const curtainMat = new MeshBasicMaterial({
-    color: stageNum === 1 ? 0xffdfec : cfg.djColor,
-    transparent: true,
-    opacity: 0.72,
+  const curtainMat = new MeshStandardMaterial({
+    map: getRedVelvetCurtainTexture(),
+    roughness: 0.76,
+    metalness: 0.08,
+    transparent: false,
+    opacity: 1.0,
     side: DoubleSide,
-    toneMapped: false,
+    depthWrite: true,
   });
-  const curtainPlane = new Mesh(new PlaneGeometry(8.4, 4.6), curtainMat);
-  curtainPlane.position.set(0, -2.3, 0);
+  const curtainPlane = new Mesh(new PlaneGeometry(8.9, 4.95), curtainMat);
+  curtainPlane.position.set(0, -2.475, 0);
   curtainGroup.add(curtainPlane);
 
-  // Decorative gold-pink tassels across curtain bottom
+  // Gold valance pelmet + velvet fringe bottom bar
   const cb = createBuilder(curtainGroup);
-  cb.box(0, -4.55, 0.05, 8.4, 0.14, 0.08, 0xf7c6c7);
+  cb.box(0, -4.92, 0, 8.95, 0.16, 0.12, 0xfbbf24);
   root.add(curtainGroup);
+
+  // Physical Doorway Collider (blocks walking through locked Stages 2..7 before audio ends)
+  const isInitiallyRevealed = stageNum === 1;
+  const blocker = { x: 0, z: curtainZ, w: isInitiallyRevealed ? 0 : 9.0, d: 0.7 };
+  builder.colliders.push(blocker);
 
   // Glowing Soft Pathway leading up to this Curtain from South (+Z)
   const pathwayGroup = new Group();
@@ -243,13 +357,12 @@ function createStageCurtainHall(root, builder, cfg, curtainZ, hallCenterZ) {
   }
   root.add(pathwayGroup);
 
-  // Side DJ Booth
-  const djBooth = createSideDJBooth(root, 9.2, hallCenterZ, cfg);
+  // Larger Side Music Console (No "DJ" text)
+  const djBooth = createSideMusicConsole(root, 9.8, hallCenterZ, cfg);
 
-  // Initial visibility: only Stage 1 curtain & pathway are revealed at start
-  const isInitiallyRevealed = stageNum === 1;
-  curtainGroup.visible = isInitiallyRevealed;
-  curtainGroup.scale.y = isInitiallyRevealed ? 1 : 0.02;
+  // Stage 1 curtain starts OPEN so archway beckons; Stages 2..7 start CLOSED & OPAQUE
+  curtainGroup.visible = !isInitiallyRevealed;
+  curtainGroup.scale.y = isInitiallyRevealed ? 0.01 : 1.0;
   pathwayGroup.visible = isInitiallyRevealed;
 
   return {
@@ -259,6 +372,7 @@ function createStageCurtainHall(root, builder, cfg, curtainZ, hallCenterZ) {
     hallCenterZ,
     curtainGroup,
     curtainMat,
+    blocker,
     pathwayGroup,
     djBooth,
     revealed: isInitiallyRevealed,
@@ -476,6 +590,7 @@ export function build(root) {
   let cakeCutsceneActive = false;
   let cakeCutsceneElapsed = 0;
   let cakeCutDone = false;
+  let cakeAudioActive = false;
   let silverKnife = null;
   let selectedDanceSongIdx = 0;
   let danceSongPlaying = false;
@@ -545,6 +660,7 @@ export function build(root) {
       } catch {}
     }
     danceSongPlaying = false;
+    cakeAudioActive = false;
   }
 
   function stopCrackerLoop() {
@@ -592,11 +708,15 @@ export function build(root) {
     }, 60);
   }
 
-  function playStageAudio(stageNum) {
+  async function playStageAudio(stageNum) {
     stopStageAudio();
     if (!stageAudio) return;
-    const url = ANNIVERSARY_MEDIA?.stageSongs?.[stageNum - 1];
-    if (!url) return;
+    const basePath = CUSTOM_STAGE_AUDIO_BASES?.[stageNum - 1];
+    const fallbackUrl = ANNIVERSARY_MEDIA?.stageSongs?.[stageNum - 1];
+    const url = basePath
+      ? await resolveStageAudioUrl(basePath, fallbackUrl)
+      : fallbackUrl;
+    if (!url || currentStage !== stageNum) return;
 
     stageAudio.src = url;
     stageAudio.loop = false;
@@ -605,7 +725,15 @@ export function build(root) {
     stageAudio.onended = () => {
       if (currentStage === stageNum && stageNum >= 1 && stageNum <= 6) {
         const nextStage = stageNum + 1;
-        revealStageCurtain(nextStage, false);
+        // Reveal/open next curtain once when song ends for the first time
+        if (revealedStage < nextStage) {
+          revealStageCurtain(nextStage, false);
+        }
+        // Loop Stage N song cleanly from 0:00 while staying in Stage N
+        try {
+          stageAudio.currentTime = 0;
+          stageAudio.play().catch(() => {});
+        } catch {}
       }
     };
 
@@ -645,8 +773,13 @@ export function build(root) {
     const hall = allHalls[stageNum - 1];
     if (hall && !hall.revealed) {
       hall.revealed = true;
-      hall.curtainGroup.visible = true;
+      hall.blocker.w = 0; // Unlock forward passage
+      hall.revealProgress = 0;
       hall.pathwayGroup.visible = true;
+      if (!hall.entered) {
+        hall.curtainGroup.visible = true;
+        hall.curtainGroup.scale.y = 1.0;
+      }
     }
     updateHostToggleUI();
 
@@ -918,7 +1051,6 @@ export function build(root) {
 
   function revealStage8(isRemote = false) {
     if (stage8Floor.isRevealed()) return;
-    currentStage = Math.max(currentStage, 8);
     stage8Floor.reveal();
     pinkSnowfall.setVisible(true);
     syncCutCakeButtonVisibility();
@@ -955,10 +1087,21 @@ export function build(root) {
     unlockCakeAndSashesImmediately();
     if (cutBtn) cutBtn.style.display = "none";
 
-    // Play cakeCuttingSong
-    if (ANNIVERSARY_MEDIA?.cakeCuttingSong) {
-      playTrackUrl(ANNIVERSARY_MEDIA.cakeCuttingSong, { loop: false });
-    }
+    // Stage 7 Cake Audio Persistence: keep assets/music/cake cutting playing smoothly without restart if already active
+    resolveStageAudioUrl(CUSTOM_CAKE_AUDIO_BASE, ANNIVERSARY_MEDIA?.cakeCuttingSong).then((cakeUrl) => {
+      const targetUrl = cakeUrl || ANNIVERSARY_MEDIA?.cakeCuttingSong;
+      const alreadyPlayingCake =
+        cakeAudioActive &&
+        stageAudio &&
+        !stageAudio.paused &&
+        targetUrl &&
+        stageAudio.src === targetUrl;
+      if (targetUrl && !alreadyPlayingCake) {
+        cakeAudioActive = true;
+        playTrackUrl(targetUrl, { loop: true });
+        cakeAudioActive = true;
+      }
+    });
 
     // Switch to 3rd-Person Cinematic Mode & Lock WASD
     window.setCelebrationPOV?.(false);
@@ -979,16 +1122,22 @@ export function build(root) {
     const hall = allHalls[stageNum - 1];
     if (!hall) return;
 
-    // Ensure revealed & open curtain
+    // Unlock, then immediately CLOSE the Red Velvet Curtain BEHIND on entry!
     revealStageCurtain(stageNum, true);
     hall.entered = true;
-    hall.curtainGroup.visible = false; // Disappears once passed through
+    hall.revealProgress = 1;
+    hall.curtainGroup.visible = true;
+    hall.curtainGroup.scale.y = 1.0;
+    hall.blocker.w = 9.0; // Physically separates previous stage behind
 
     if (currentStage === stageNum) return;
     currentStage = stageNum;
 
+    // Crisp Web Audio Confetti/Sash Cannon Blast SFX
+    playConfettiCannonSFX();
+
     if (stageNum <= 6) {
-      // 1. Stop previous song & fade in new stage's DJ track
+      // 1. Stop previous song & start Stage N track from 0:00
       playStageAudio(stageNum);
 
       // 2. Side 3D Sash/Ribbon Confetti Blasts
@@ -1017,8 +1166,15 @@ export function build(root) {
       }, 3400);
     } else if (stageNum === 7) {
       // Stage 7 Grand Anniversary Finale!
-      // 1. Stop Stage 6 song
+      // 1. Stop Stage 6 audio & start Stage 7 Cake Audio (assets/music/cake cutting) continuously!
       stopStageAudio();
+      cakeAudioActive = true;
+      resolveStageAudioUrl(CUSTOM_CAKE_AUDIO_BASE, ANNIVERSARY_MEDIA?.cakeCuttingSong).then((cakeUrl) => {
+        if (currentStage === 7 && !stage8Floor.isOnDanceStage(playerPosRef) && !danceSongPlaying) {
+          playTrackUrl(cakeUrl || ANNIVERSARY_MEDIA?.cakeCuttingSong, { loop: true });
+          cakeAudioActive = true;
+        }
+      });
 
       // 2. Blue + Baby Pink + Red sash blasts
       launchSashRibbonBlast(
@@ -1379,11 +1535,24 @@ export function build(root) {
     // Update sky crackers & sash blasts
     activeEffects = activeEffects.filter((fx) => fx.update(dt));
 
-    // Animate curtain roll-down reveal & DJ booth equalizer bars (Stages 1..7)
+    // Animate Royal Red Velvet curtain OPENING ahead when revealed (and closed behind once entered)
     for (const h of allHalls) {
-      if (h.revealed && h.revealProgress < 1) {
-        h.revealProgress = Math.min(1, h.revealProgress + dt * 1.4);
-        h.curtainGroup.scale.y = Math.max(0.02, h.revealProgress);
+      if (h.entered) {
+        // Stay closed behind couple
+        h.curtainGroup.visible = true;
+        h.curtainGroup.scale.y = 1.0;
+      } else if (h.revealed) {
+        if (h.revealProgress < 1) {
+          h.revealProgress = Math.min(1, h.revealProgress + dt * 1.4);
+          h.curtainGroup.scale.y = Math.max(0.01, 1 - h.revealProgress);
+          h.curtainGroup.visible = h.revealProgress < 0.98;
+        } else {
+          h.curtainGroup.visible = false;
+        }
+      } else {
+        // Strictly closed & opaque while awaiting song completion
+        h.curtainGroup.visible = true;
+        h.curtainGroup.scale.y = 1.0;
       }
       const isPlayingHere = currentStage === h.stage;
       h.djBooth.eqBars.forEach((bar, bIdx) => {
@@ -1391,12 +1560,25 @@ export function build(root) {
           const level =
             0.35 + Math.abs(Math.sin(elapsed * (6 + bIdx * 1.3) + bIdx)) * 1.15;
           bar.scale.y = level;
-          bar.position.y = 0.45 + level * 0.4;
+          bar.position.y = 0.52 + level * 0.5;
         } else {
           bar.scale.y = 0.25;
-          bar.position.y = 0.55;
+          bar.position.y = 0.62;
         }
       });
+    }
+
+    // Stop Stage 7 Cake Audio ONLY when couple steps onto the Stage 8 Dance Floor
+    if (
+      root.visible &&
+      stage8Floor.isRevealed() &&
+      stage8Floor.isOnDanceStage(playerPosRef) &&
+      !cakeCutsceneActive &&
+      !danceSongPlaying &&
+      cakeAudioActive
+    ) {
+      stopStageAudio();
+      currentStage = 8;
     }
 
     // Automatic pass-through detection when walking straight through a revealed curtain

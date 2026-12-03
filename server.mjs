@@ -23,6 +23,9 @@ const MIME_TYPES = {
   '.ico': 'image/x-icon',
   '.mp3': 'audio/mpeg',
   '.wav': 'audio/wav',
+  '.m4a': 'audio/mp4',
+  '.aac': 'audio/aac',
+  '.ogg': 'audio/ogg',
   '.pdf': 'application/pdf',
   '.md': 'text/markdown; charset=utf-8',
   '.txt': 'text/plain; charset=utf-8'
@@ -53,6 +56,25 @@ const server = http.createServer((req, res) => {
   if (pathname === '/api/support') {
     res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
     res.end(JSON.stringify({ ok: true, latest: null }));
+    return;
+  }
+
+  // Resolve custom stage audio base path across .mp3, .wav, .m4a, .ogg cleanly
+  if (pathname === '/api/resolve-audio') {
+    const base = (parsedUrl.searchParams.get('base') || '').replace(/^\/+/, '');
+    const exts = ['.m4a', '.mp3', '.wav', '.ogg'];
+    let resolved = null;
+    if (base && !base.includes('..')) {
+      for (const ext of exts) {
+        const candidate = path.join(rootDir, base + ext);
+        if (fs.existsSync(candidate)) {
+          resolved = '/' + encodeURI(base + ext);
+          break;
+        }
+      }
+    }
+    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-cache' });
+    res.end(JSON.stringify({ url: resolved }));
     return;
   }
 
@@ -90,9 +112,28 @@ const server = http.createServer((req, res) => {
   const contentType = MIME_TYPES[ext] || 'application/octet-stream';
 
   const stat = fs.statSync(filePath);
+  const range = req.headers.range;
+  if (range && /^bytes=\d*-\d*$/.test(range)) {
+    const [startStr, endStr] = range.replace(/bytes=/, '').split('-');
+    const start = startStr ? parseInt(startStr, 10) : 0;
+    const end = endStr ? parseInt(endStr, 10) : stat.size - 1;
+    if (start < stat.size && end < stat.size && start <= end) {
+      res.writeHead(206, {
+        'Content-Type': contentType,
+        'Content-Range': `bytes ${start}-${end}/${stat.size}`,
+        'Accept-Ranges': 'bytes',
+        'Content-Length': end - start + 1,
+        'Cache-Control': 'no-cache'
+      });
+      fs.createReadStream(filePath, { start, end }).pipe(res);
+      return;
+    }
+  }
+
   res.writeHead(200, {
     'Content-Type': contentType,
     'Content-Length': stat.size,
+    'Accept-Ranges': 'bytes',
     'Cache-Control': 'no-cache'
   });
 

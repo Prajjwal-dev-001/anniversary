@@ -145,13 +145,33 @@ function ea(e, t = !1) {
   return `<svg viewBox="0 0 80 92" aria-hidden="true"><path fill="#c08b68" d="M30 7h20v18H30z"/><path fill="#292325" d="M28 15V7Q40-5 52 7v8l-6-7-16 4z"/>${t ? '<path fill="#292325" d="M28 10h6v30h-8zM46 10h6l2 30h-8z"/>' : ""}<path fill="${e}" d="M26 24h28l14 18-9 7-7-9 ${t ? "12 40H16l12-40" : "v30H28V40"}l-7 9-9-7z"/><path fill="#f2cf84" d="M38 26h4v38h-4z"/><path fill="#e3d0ac" d="M29 70h8v17h-8zM43 70h8v17h-8z"/></svg>`;
 }
 function Jo({ state: e, showPanel: t, act: a, onPreview: o, first: n = !1 }) {
+  const defaultFor = (g) => (g === "girl" ? "pink_lehenga" : "varsity_jeans_boy");
   let r = { ...(e.avatar || Ft) };
-  const b = Object.keys(ke).filter(
-    (d) => !ke[d].gender || ke[d].gender === r.gender,
-  );
+  if (!ke[r.outfit] || (ke[r.outfit].gender && ke[r.outfit].gender !== r.gender)) {
+    r.outfit = defaultFor(r.gender);
+  }
+  const getOutfitsForGender = (g) =>
+    Object.keys(ke).filter((d) => !ke[d].gender || ke[d].gender === g);
   t(
-    `<section class="avatar-picker"><span class="eyebrow">APNA CHARACTER · 2ND MONTH ANNIVERSARY</span><h2>${n ? "Kaun banoge?" : "Apna look chuno"}</h2><p>Boy ya girl chuno. Baad mein Bag → Kapde aur character se badal sakte ho.</p><div class="avatar-genders"><button data-gender="boy">${ea("#398f85")}<strong>Boy</strong></button><button data-gender="girl">${ea("#d06e9d", !0)}<strong>Girl</strong></button></div><div id="avatar-preview" class="avatar-look" aria-live="polite"></div>${n ? "" : `<h3>Apne kapde</h3><div class="outfit-grid">${b.map((d) => `<button data-outfit="${d}">${ke[d].name}</button>`).join("")}</div><p>${fe(e) ? "Is celebration mein saare kapde free hain." : "Sirf game ke paise lagte hain."}</p>`}<div class="avatar-actions"><button id="avatar-wear" class="primary">${n ? "Chalo, celebration shuru karein!" : "Yeh look pehno"}</button>${n ? "" : '<button id="avatar-look" class="secondary">3D mein apna look dekho</button>'}</div>${Rn}</section>`,
+    `<section class="avatar-picker"><span class="eyebrow">APNA CHARACTER · 2ND MONTH ANNIVERSARY</span><h2>${n ? "Kaun banoge?" : "Apna look chuno"}</h2><p>Boy ya girl chuno. Baad mein Bag → Kapde aur character se badal sakte ho.</p><div class="avatar-genders"><button data-gender="boy">${ea("#1e293b")}<strong>Boy</strong></button><button data-gender="girl">${ea("#ffb0cd", !0)}<strong>Girl</strong></button></div><div id="avatar-preview" class="avatar-look" aria-live="polite"></div>${n ? "" : `<h3>Apne kapde</h3><div class="outfit-grid" id="outfit-grid"></div><p>${fe(e) ? "Is celebration mein saare Gen-Z & Date outfits free hain." : "Sirf game ke paise lagte hain."}</p>`}<div class="avatar-actions"><button id="avatar-wear" class="primary">${n ? "Chalo, celebration shuru karein!" : "Yeh look pehno"}</button>${n ? "" : '<button id="avatar-look" class="secondary">3D mein apna look dekho</button>'}</div>${Rn}</section>`,
   );
+  const renderOutfitButtons = () => {
+    const grid = document.getElementById("outfit-grid");
+    if (!grid) return;
+    const list = getOutfitsForGender(r.gender);
+    if (!list.includes(r.outfit)) {
+      r.outfit = list[0] || defaultFor(r.gender);
+    }
+    grid.innerHTML = list
+      .map((d) => `<button data-outfit="${d}">${ke[d].name}</button>`)
+      .join("");
+    grid.querySelectorAll("[data-outfit]").forEach((btn) => {
+      btn.onclick = () => {
+        r.outfit = btn.dataset.outfit;
+        i();
+      };
+    });
+  };
   const i = () => {
     (document
       .querySelectorAll("[data-gender]")
@@ -163,25 +183,23 @@ function Jo({ state: e, showPanel: t, act: a, onPreview: o, first: n = !1 }) {
         .forEach((s) =>
           s.setAttribute("aria-pressed", String(s.dataset.outfit === r.outfit)),
         ));
-    const d = ke[r.outfit];
+    const d = ke[r.outfit] || ke[defaultFor(r.gender)];
     document.getElementById("avatar-preview").innerHTML =
       ea(
         "#" + d.colour.toString(16).padStart(6, "0"),
-        r.gender === "girl" || d.style === "lehenga",
+        r.gender === "girl" && (d.style === "pink_lehenga" || d.style === "lavender_coord_girl"),
       ) + `<strong>${d.name}</strong>`;
   };
-  (document.querySelectorAll("[data-gender]").forEach(
+  renderOutfitButtons();
+  document.querySelectorAll("[data-gender]").forEach(
     (d) =>
       (d.onclick = () => {
-        ((r.gender = d.dataset.gender), i());
+        r.gender = d.dataset.gender;
+        r.outfit = defaultFor(r.gender);
+        renderOutfitButtons();
+        i();
       }),
-  ),
-    document.querySelectorAll("[data-outfit]").forEach(
-      (d) =>
-        (d.onclick = () => {
-          ((r.outfit = d.dataset.outfit), i());
-        }),
-    ));
+  );
   const l = () => {
     (a({ type: "setAvatar", avatar: r }),
       document.getElementById("panel").close());
@@ -5007,7 +5025,7 @@ const oa = () => {
     (typeof localStorage !== "undefined" &&
       localStorage.getItem("couple_player_role")) ||
     "boy";
-  const initOutfit = initRole === "girl" ? "pink_lehenga" : "kurta_royal";
+  const initOutfit = initRole === "girl" ? "pink_lehenga" : "varsity_jeans_boy";
   return {
     version: 4,
     mode: "explore",
@@ -6960,8 +6978,7 @@ const je = en(co).person(y.position.x, y.position.z, 3768182),
 function uo() {
   Xn(
     je,
-    y.avatar ||
-      (y.outfit && y.inventory.kurta ? { gender: "boy", outfit: "kurta" } : Ft),
+    y.avatar || Ft,
   );
   if (typeof broadcastRPC === "function") {
     broadcastRPC({
@@ -7830,6 +7847,11 @@ function yo(e) {
                   : !0;
 }
 function de(e) {
+  const closeBtn = z("close");
+  if (closeBtn) {
+    closeBtn.disabled = !1;
+    closeBtn.removeAttribute("disabled");
+  }
   ((ht = null),
     Oe?.close(),
     ne.clear(),
@@ -7861,10 +7883,7 @@ function bo(e = !1) {
           (y.avatar ||
             ee({
               type: "setAvatar",
-              avatar:
-                y.outfit && y.inventory.kurta
-                  ? { gender: "boy", outfit: "kurta" }
-                  : Ft,
+              avatar: Ft,
             }),
             !fe(y) &&
               !y.started &&
@@ -9356,7 +9375,7 @@ if (!y.avatar) {
     "boy";
   y.avatar = {
     gender: initRole,
-    outfit: initRole === "girl" ? "pink_lehenga" : "kurta_royal",
+    outfit: initRole === "girl" ? "pink_lehenga" : "varsity_jeans_boy",
   };
 }
 
@@ -9494,7 +9513,7 @@ function playCelebrationFanfare() {
 function getOrCreateCouplePartner(role, name, outfit) {
   const isGirlPlayer = (window.playerRole === "girl" || y?.avatar?.gender === "girl");
   const partnerRole = role || (isGirlPlayer ? "boy" : "girl");
-  const partnerOutfit = outfit || (isGirlPlayer ? "kurta_royal" : "pink_lehenga");
+  const partnerOutfit = outfit || (isGirlPlayer ? "varsity_jeans_boy" : "pink_lehenga");
 
   let partnerMesh = window.couplePhase3.partnerMesh;
   if (!partnerMesh) {
@@ -11006,7 +11025,7 @@ function setupTopToolsAndControls() {
   window.localAvatar = je;
   window.ne = ne;
   updateProposalButtonVisibility();
-  const topButtons = document.querySelectorAll(".top-tools button, #couple-actions-dock button, #mela-market-modal button, #ride-controls button, #proposal-modal button, #host-stage-debug button, #btn-cut-cake, #dance-stage-panel button");
+  const topButtons = document.querySelectorAll(".top-tools button, #panel button, #couple-actions-dock button, #mela-market-modal button, #ride-controls button, #proposal-modal button, #host-stage-debug button, #btn-cut-cake, #dance-stage-panel button");
   topButtons.forEach(btn => {
     btn.disabled = false;
     btn.removeAttribute("disabled");

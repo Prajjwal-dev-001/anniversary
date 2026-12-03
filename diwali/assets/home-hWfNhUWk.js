@@ -283,14 +283,13 @@ function M0(d) {
     (c(o, -8, 0.16, 4), c(o, 0, 0.16, 5.5, 0.9), c(o, 8, 0.16, 4, 0.9));
   (c(-6.4, -0.7, 9, 0.2, 0.8), c(6.4, -0.7, 9, 0.2, 0.8));
 
-  // Roof & exact cozy iglu~uglu house baby-pink banner
+  // Roof structure (single centered iglu~uglu house banner stays on porchSign below)
   const r = new P();
   d.add(r);
   const s = A(r);
   (s.box(0, 3.18, 0, 22, 0.04, 20, 0xffeaf2),
     s.box(0, 3.35, 0, 23, 0.3, 21, 0xe8b4cb),
-    s.box(0, 3.7, -1, 22, 0.4, 19, 0xf2c6da),
-    s.sign("iglu~uglu house", 0, 3.05, 10.65, 3.8, "#ffb0c8", "#ffffff"));
+    s.box(0, 3.7, -1, 22, 0.4, 19, 0xf2c6da));
   for (const o of [-6.5, 6.5]) {
     (s.box(o, 1.85, 10.18, 2.8, 1.6, 0.12, 0x7b4c7a),
       s.box(o, 1.85, 10.27, 0.07, 1.65, 0.07, 0xf7c6c7),
@@ -312,8 +311,8 @@ function M0(d) {
         ((t.scale.y = o ? 3 / i : 1), (t.position.y = (o ? 3 : i) / 2 + 0.12));
     }));
 
-  // Also keep a welcoming baby-pink "iglu~uglu house" porch plaque visible in 3rd-person view
-  const porchSign = v("iglu~uglu house", 0, 2.35, 10.18, 3.6, "#ffb0c8", "#ffffff");
+  // Single clean, centered "iglu~uglu house" baby-pink banner over front gate entrance
+  const porchSign = v("iglu~uglu house", 0, 2.75, 10.28, 3.8, "#ffb0c8", "#ffffff");
   porchSign.userData.dynamic = true;
 
   for (const o of [-7, 6]) {
@@ -488,10 +487,10 @@ function M0(d) {
   const exteriorWallDecor = createAnniversaryWallDecor(
     "Happy 2nd Month Anniversary ❤️",
     "✨ Step Outside to Celebration Pawrtyy ✨",
-    3.2,
-    0.85,
+    2.45,
+    0.72,
   );
-  exteriorWallDecor.position.set(-4.2, 2.05, 10.22);
+  exteriorWallDecor.position.set(-3.05, 1.92, 10.30);
   d.add(exteriorWallDecor);
 
   // Room Floor Labels
@@ -509,7 +508,7 @@ function M0(d) {
   const isGirlPlayer = localStorage.getItem("couple_player_role") === "girl";
   const compRole = isGirlPlayer ? "man" : "girl";
   const compColor = isGirlPlayer ? 2039583 : 16756941;
-  const compStyle = isGirlPlayer ? "sherwani" : "pink_lehenga";
+  const compStyle = isGirlPlayer ? "varsity_jeans_boy" : "pink_lehenga";
   const compPerson = a.person(-5.5, -4.5, compColor, compRole, compStyle);
   compPerson.group.rotation.y = -Math.PI / 3;
   a.companion = compPerson;

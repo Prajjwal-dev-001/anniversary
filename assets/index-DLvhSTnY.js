@@ -122,7 +122,7 @@ async function E(e) {
     u.searchParams.set("play", e),
     history.replaceState(null, "", u),
     document
-      .querySelectorAll("button, input")
+      .querySelectorAll("#mode-picker button, #mode-picker input")
       .forEach((a) => (a.disabled = !0)));
   const r = document.getElementById("mode-status");
   r && (r.textContent = "Iglu & Uglu ka 2nd Month Anniversary khul raha hai… 💖");
@@ -255,7 +255,7 @@ document.getElementById("couple-enter-btn").onclick = () => {
   localStorage.setItem("couple_player_role", selectedGender);
   localStorage.setItem("diwali-party:name", nameVal);
 
-  const outfit = selectedGender === "girl" ? "pink_lehenga" : "kurta_royal";
+  const outfit = selectedGender === "girl" ? "pink_lehenga" : "varsity_jeans_boy";
   const saveKey = S(L, "explore");
   try {
     let saved = {};
@@ -270,12 +270,19 @@ document.getElementById("couple-enter-btn").onclick = () => {
     saved.yaw = 0;
     saved.cleaned = [];
     saved.inventory = saved.inventory || {};
-    saved.inventory[outfit] = 1;
-    saved.inventory["pink_lehenga"] = 1;
-    saved.inventory["festive_saree"] = 1;
-    saved.inventory["jeans_kurti"] = 1;
-    saved.inventory["kurta_royal"] = 1;
-    saved.inventory["casual_jeans"] = 1;
+    [
+      "pink_lehenga",
+      "pastel_kurti_jeans",
+      "hoodie_cargo_girl",
+      "crop_denim_girl",
+      "lavender_coord_girl",
+      "varsity_jeans_boy",
+      "hoodie_cargo_boy",
+      "pastel_overshirt_boy",
+      "black_date_jacket_boy",
+    ].forEach((k) => {
+      saved.inventory[k] = 1;
+    });
     localStorage.setItem(saveKey, JSON.stringify(saved));
   } catch (err) {
     console.warn("Storage error:", err);
